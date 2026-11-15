@@ -21,6 +21,7 @@ export const DEMO_PRODUCTS: ProductDto[] = [
     inStock: true,
     createdAt: now,
     updatedAt: now,
+    occasions: ["vardag"],
     variants: [
       {
         id: "demo-1-brun",
@@ -69,6 +70,7 @@ export const DEMO_PRODUCTS: ProductDto[] = [
     inStock: true,
     createdAt: now,
     updatedAt: now,
+    occasions: ["festligt"],
     variants: [
       {
         id: "demo-2-beige",
@@ -106,6 +108,7 @@ export const DEMO_PRODUCTS: ProductDto[] = [
     inStock: true,
     createdAt: now,
     updatedAt: now,
+    occasions: ["festligt", "natt"],
     variants: [
       {
         id: "demo-3-gron",

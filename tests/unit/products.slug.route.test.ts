@@ -30,6 +30,7 @@ describe("GET /api/products/[slug]", () => {
       imageUrl: null,
       categoryId: "cat-1",
       inStock: true,
+      occasions: [],
       createdAt: new Date("2026-01-01T00:00:00.000Z"),
       updatedAt: new Date("2026-01-01T00:00:00.000Z"),
       category: { id: "cat-1", name: "Dirac", slug: "dirac" },

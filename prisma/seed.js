@@ -11,6 +11,13 @@ const categories = [
   { name: "Klänningar", slug: "klanningar", description: "Abayas och klänningar" },
 ];
 
+const occasions = [
+  { name: "Vardag", slug: "vardag", sortOrder: 0, imageUrl: "/images/occasion-vardag.png" },
+  { name: "Festligt", slug: "festligt", sortOrder: 1, imageUrl: "/images/occasion-festligt.png" },
+  { name: "Natt", slug: "natt", sortOrder: 2, imageUrl: "/images/occasion-natt.png" },
+  { name: "Bön", slug: "bon", sortOrder: 3, imageUrl: "/images/occasion-bon.png" },
+];
+
 const products = [
   {
     name: "Typ 1: Abaya malaysian",
@@ -19,6 +26,7 @@ const products = [
     priceCents: 60000,
     categorySlug: "klanningar",
     imageUrl: "/images/abaya_brun.jpg",
+    occasions: ["vardag"],
     variants: [
       { color: "Brun", size: "54-58", imageUrl: "/images/abaya_brun.jpg" },
       { color: "Grön", size: "54-58", imageUrl: "/images/abaya_green.jpg" },
@@ -32,6 +40,7 @@ const products = [
     priceCents: 60000,
     categorySlug: "klanningar",
     imageUrl: "/images/abaya_beige_dekor.jpg",
+    occasions: ["festligt"],
     variants: [
       { color: "Beige", size: "54-58", imageUrl: "/images/abaya_beige_dekor.jpg" },
       { color: "Rosa", size: "54-58", imageUrl: "/images/abaya_pink_dekor.jpg" },
@@ -44,6 +53,7 @@ const products = [
     priceCents: 60000,
     categorySlug: "klanningar",
     imageUrl: "/images/abaya_green_blomst_dekor.jpg",
+    occasions: ["festligt", "natt"],
     variants: [
       { color: "Grön", size: "54-58", imageUrl: "/images/abaya_green_blomst_dekor.jpg" },
       { color: "Mörkblå", size: "54-58", imageUrl: "/images/abaya_dark_blue_blomst_dekor.jpg" },
@@ -60,6 +70,13 @@ async function main() {
       update: { name: c.name, description: c.description },
     });
   }
+  for (const o of occasions) {
+    await prisma.occasion.upsert({
+      where: { slug: o.slug },
+      create: o,
+      update: { name: o.name, sortOrder: o.sortOrder, imageUrl: o.imageUrl },
+    });
+  }
   for (const p of products) {
     const cat = created[p.categorySlug];
     const product = await prisma.product.upsert({
@@ -71,6 +88,7 @@ async function main() {
         priceCents: p.priceCents,
         imageUrl: p.imageUrl,
         categoryId: cat.id,
+        occasions: p.occasions,
       },
       update: {
         name: p.name,
@@ -78,6 +96,7 @@ async function main() {
         priceCents: p.priceCents,
         imageUrl: p.imageUrl,
         categoryId: cat.id,
+        occasions: p.occasions,
       },
     });
     await prisma.productVariant.deleteMany({ where: { productId: product.id } });
@@ -92,7 +111,7 @@ async function main() {
       });
     }
   }
-  console.log("Seed klar: kategorier, 3 abayas och färgvarianter.");
+  console.log("Seed klar: kategorier, tillfällen, 3 abayas och färgvarianter.");
 }
 
 main()

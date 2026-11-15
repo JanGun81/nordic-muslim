@@ -49,6 +49,7 @@ function mapRow(row: {
   imageUrl: string | null;
   categoryId: string;
   inStock: boolean;
+  occasions: string[];
   createdAt: Date;
   updatedAt: Date;
   category: { id: string; name: string; slug: string };
@@ -63,6 +64,7 @@ function mapRow(row: {
     imageUrl: row.imageUrl,
     categoryId: row.categoryId,
     inStock: row.inStock,
+    occasions: row.occasions ?? [],
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     category: { id: row.category.id, name: row.category.name, slug: row.category.slug },

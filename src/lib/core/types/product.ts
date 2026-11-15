@@ -12,6 +12,7 @@ export interface Product {
   imageUrl: string | null;
   categoryId: string;
   inStock: boolean;
+  occasions: string[];
   createdAt: Date;
   updatedAt: Date;
 }

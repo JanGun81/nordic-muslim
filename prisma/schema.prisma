@@ -21,6 +21,17 @@ model Category {
   updatedAt   DateTime  @updatedAt
 }
 
+// Tillfälle i wizarden (t.ex. Vardag, Festligt). Produkter pekar hit via slug i Product.occasions.
+model Occasion {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  imageUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model Product {
   id          String    @id @default(cuid())
   name        String
@@ -31,6 +42,8 @@ model Product {
   categoryId  String // FK till produktkategori (Category).
   category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   inStock     Boolean   @default(true)
+  /** Tillfällen för wizarden, t.ex. vardag, festligt, natt, bon. */
+  occasions   String[]  @default([])
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   variants    ProductVariant[]

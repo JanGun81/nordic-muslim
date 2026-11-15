@@ -34,6 +34,20 @@ export interface ProductDto {
   createdAt: string; // ISO
   updatedAt: string;
   variants?: ProductVariantDto[];
+  /** Tillfällen för wizarden – sluggar som matchar Occasion.slug. */
+  occasions?: string[];
+}
+
+/** GET /api/occasions – katalog av tillfällen för wizard steg 1. */
+export interface OccasionDto {
+  id: string;
+  name: string;
+  slug: string;
+  imageUrl?: string | null;
+}
+
+export interface OccasionsResponse {
+  occasions: OccasionDto[];
 }
 
 export interface ProductsResponse {

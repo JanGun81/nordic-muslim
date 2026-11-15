@@ -10,6 +10,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CartSummary } from "@/components/CartSummary";
 import { findVariant, variantImageUrl, variantPriceCents } from "@/lib/product-variant";
+import { ImageZoomStage } from "@/components/ImageZoomStage";
 
 function formatPrice(cents: number) {
   return new Intl.NumberFormat("sv-SE", {
@@ -207,15 +208,10 @@ export function ProductDetail({ slug }: { slug: string }) {
             >
               ×
             </button>
-            <div className="relative h-[min(70vh,36rem)] w-full">
-              <Image
-                src={imageUrl}
-                alt={colorLabel ? `${product.name}, ${colorLabel}` : product.name}
-                fill
-                className="object-contain"
-                unoptimized
-              />
-            </div>
+            <ImageZoomStage
+              src={imageUrl}
+              alt={colorLabel ? `${product.name}, ${colorLabel}` : product.name}
+            />
           </div>
         </div>
       )}

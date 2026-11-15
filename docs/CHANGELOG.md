@@ -4,6 +4,12 @@ Kort logg över relevanta produkt-/varumärkes- och UI-ändringar (ej full git-h
 
 ## 2026-11-08
 
+### Wizard
+
+- **EA-008 / EA-012 / EA-013 / EA-014:** `/bestall` med tillfälle (`Product.occasions`), dynamiska variantsteg, lägg i varukorg och tomt-sortiment-läge.
+- **Tillfällen som katalog:** `Occasion` i Prisma, `GET /api/occasions`, wizard steg 1 läser listan (lägg till/ta bort utan att hårdkoda knappar).
+- **Tillfälleskort:** genererad plaggbild + gemensamt islamiskt geometriskt tapetmönster (50 %) på alla tillfällen.
+
 ### Order och kassa
 
 - **EA-003 / EA-004:** kassan postar till `POST /api/orders`, visar fel och ordernummer. E2E från varukorg till tacksida.

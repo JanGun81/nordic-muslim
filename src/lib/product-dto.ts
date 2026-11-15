@@ -29,5 +29,6 @@ export function toProductDto(p: ProductWithCategory): ProductDto {
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
     variants: p.variants.map(toVariantDto),
+    occasions: p.occasions ?? [],
   };
 }

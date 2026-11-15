@@ -1,30 +1,32 @@
 /**
- * Steg-för-steg beställning (wizard) – start.
- * Flöde: välj produkt → storlek → tillbehör → granska → lägg i varukorg.
+ * Steg-för-steg beställning (wizard).
  */
 
+import { Suspense } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { CartSummary } from "@/components/CartSummary";
+import { OrderWizard } from "@/components/OrderWizard";
 
 export default function BestallPage() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <SiteHeader
         variant="page"
         pageTitle="Steg-för-steg beställning"
         back={{ href: "/", label: "Tillbaka" }}
       />
 
-      <main className="flex-1 container mx-auto px-4 py-8">
-        <div className="max-w-lg mx-auto">
-          <p className="text-gray-600 mb-6">
-            Här bygger vi snart wizard-flödet: först väljer du produkt, sedan storlek,
-            tillbehör, granskar och lägger i varukorg – som vid en självbetjäningsskärm.
-          </p>
-          <p className="text-sm text-gray-500">
-            Steg 1 (välj produkt) kommer här. Länken &quot;Börja här&quot; på startsidan
-            leder hit.
-          </p>
+      <main className="container mx-auto flex-1 px-4 py-6 md:py-8">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+          <div className="min-w-0 flex-1">
+            <Suspense fallback={<div className="h-48 animate-pulse rounded-2xl bg-warm-100" />}>
+              <OrderWizard />
+            </Suspense>
+          </div>
+          <aside className="h-fit shrink-0 lg:sticky lg:top-20 lg:w-80">
+            <CartSummary />
+          </aside>
         </div>
       </main>
       <SiteFooter />
