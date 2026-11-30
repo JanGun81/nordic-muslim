@@ -11,6 +11,8 @@ import { ProductService } from "./product.service";
 import { CategoryService } from "./category.service";
 import { OccasionService } from "./occasion.service";
 import { OrderService } from "./order.service";
+import { CheckoutService, LivePaymentGateway } from "./checkout.service";
+import { createMailer } from "@/lib/core/mail/smtp-mailer";
 
 const productRepository = new PrismaProductRepository();
 const categoryRepository = new PrismaCategoryRepository();
@@ -21,3 +23,9 @@ export const productService = new ProductService(productRepository);
 export const categoryService = new CategoryService(categoryRepository);
 export const occasionService = new OccasionService(occasionRepository);
 export const orderService = new OrderService(productRepository, orderRepository);
+export const checkoutService = new CheckoutService(
+  orderService,
+  orderRepository,
+  new LivePaymentGateway(),
+  createMailer(),
+);

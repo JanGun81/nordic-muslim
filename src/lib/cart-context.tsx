@@ -40,7 +40,10 @@ interface CartContextValue {
   updateQuantity: (productId: string, quantity: number, variantId?: string | null) => void;
   totalCents: number;
   itemCount: number;
-  /** Sparar nuvarande varukorg som lastOrder och tömmer varukorgen. Anropa efter lyckat API-svar, innan redirect till tacksida. */
+  cartReady: boolean;
+  /** Sparar varukorgen innan en helsidesnavigering (PayPal). */
+  persistCart: () => void;
+  /** Sparar nuvarande varukorg som lastOrder och tömmer varukorgen. Anropa efter att betalningen är klar. */
   submitOrder: (orderId: string) => void;
   /** Senast genomförda beställning (visas på tacksidan). Rensas efter visning. */
   lastOrder: LastOrder | null;
@@ -49,7 +52,34 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+const CART_KEY = "nm-cart";
 const LAST_ORDER_KEY = "nm-last-order";
+
+function readStoredCart(): CartItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.sessionStorage.getItem(CART_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as CartItem[];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item) => item?.product?.id && item.quantity > 0);
+  } catch {
+    return [];
+  }
+}
+
+function writeStoredCart(items: CartItem[]) {
+  if (typeof window === "undefined") return;
+  try {
+    if (items.length === 0) {
+      window.sessionStorage.removeItem(CART_KEY);
+      return;
+    }
+    window.sessionStorage.setItem(CART_KEY, JSON.stringify(items));
+  } catch {
+    /* sessionStorage kan vara avstängt */
+  }
+}
 
 function readStoredLastOrder(): LastOrder | null {
   if (typeof window === "undefined") return null;
@@ -80,10 +110,18 @@ function writeStoredLastOrder(order: LastOrder | null) {
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [lastOrder, setLastOrder] = useState<LastOrder | null>(null);
+  const [cartReady, setCartReady] = useState(false);
 
   useEffect(() => {
+    setItems(readStoredCart());
     setLastOrder((current) => current ?? readStoredLastOrder());
+    setCartReady(true);
   }, []);
+
+  useEffect(() => {
+    if (!cartReady) return;
+    writeStoredCart(items);
+  }, [items, cartReady]);
 
   const addItem = useCallback(
     (product: ProductDto, quantity = 1, variantId: string | null = null) => {
@@ -137,15 +175,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [items],
   );
 
+  const persistCart = useCallback(() => {
+    writeStoredCart(items);
+  }, [items]);
+
   const submitOrder = useCallback(
     (orderId: string) => {
-      if (items.length === 0) return;
-      const next: LastOrder = { items: [...items], totalCents, orderId };
+      const source = items.length > 0 ? items : readStoredCart();
+      const total = source.reduce((sum, item) => {
+        const variant = findVariant(item.product.variants, item.variantId);
+        return sum + variantPriceCents(item.product, variant) * item.quantity;
+      }, 0);
+      const next: LastOrder = { items: [...source], totalCents: total, orderId };
       writeStoredLastOrder(next);
+      writeStoredCart([]);
       setLastOrder(next);
       setItems([]);
     },
-    [items, totalCents],
+    [items],
   );
 
   const clearLastOrder = useCallback(() => {
@@ -161,11 +208,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateQuantity,
       totalCents,
       itemCount,
+      cartReady,
       submitOrder,
+      persistCart,
       lastOrder,
       clearLastOrder,
     }),
-    [items, addItem, removeItem, updateQuantity, totalCents, itemCount, submitOrder, lastOrder, clearLastOrder],
+    [items, addItem, removeItem, updateQuantity, totalCents, itemCount, cartReady, submitOrder, persistCart, lastOrder, clearLastOrder],
   );
 
   return (

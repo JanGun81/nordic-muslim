@@ -60,6 +60,11 @@ function createMocks(overrides?: {
       status: "PENDING",
       createdAt: new Date("2025-01-02T12:00:00.000Z"),
     }),
+    findById: vi.fn(),
+    findByPaymentRef: vi.fn(),
+    findConfirmation: vi.fn(),
+    setPaymentRef: vi.fn(),
+    setStatus: vi.fn(),
   };
 
   return { productRepo, orderRepo };
@@ -70,6 +75,7 @@ const validInput: CreateOrderInput = {
   customerEmail: "ali@example.com",
   customerAddress: "Testgatan 1, 11122 Stockholm",
   customerPhone: null,
+  paymentMethod: "PAYPAL",
   items: [{ productId: "p1", quantity: 1, unitPriceCents: 29900 }],
 };
 
@@ -82,6 +88,7 @@ describe("OrderService", () => {
       customerEmail: "ali@example.com",
       customerAddress: "Testgatan 1, 11122 Stockholm",
       customerPhone: null,
+      paymentMethod: "PAYPAL",
       items: [
         { productId: "p1", quantity: 2, unitPriceCents: 34900 },
         { productId: "p2", quantity: 1, unitPriceCents: 12900 },

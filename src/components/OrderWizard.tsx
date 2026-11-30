@@ -231,19 +231,23 @@ export function OrderWizard() {
             {view.options.map((item) => {
               const preview = variantImageUrl(item, item.variants?.[0] ?? null);
               return (
-                <button
+                <div
                   key={item.id}
-                  type="button"
-                  onClick={() => apply(selectProduct(selection, item.id))}
-                  className={`${choiceClass} flex items-center gap-3 border-warm-200 bg-white hover:border-warm-300`}
+                  className={`${choiceClass} flex items-center gap-3 border-warm-200 bg-white`}
                 >
                   <ZoomableImage
                     src={preview}
                     label={item.name}
                     className="h-24 w-20 shrink-0"
                   />
-                  <span>{item.name}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => apply(selectProduct(selection, item.id))}
+                    className="min-w-0 flex-1 rounded-lg py-2 text-left hover:text-earth-dark"
+                  >
+                    {item.name}
+                  </button>
+                </div>
               );
             })}
           </div>

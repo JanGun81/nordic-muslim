@@ -70,8 +70,9 @@ Fokus efter P1-orderflödet: produktvyer **och** beställningswizarden på `/bes
 | ID | Prioritet | Typ | Beskrivning | Tester först | Status |
 |----|-----------|-----|-------------|--------------|--------|
 | EA-009 | P3 | PWA | Lägg till `icon-192.png` och `icon-512.png` | N/A | todo |
-| EA-010 | P3 | Payments | Förstudie betalning (Stripe/Klarna) | API-kontraktstester | todo |
+| EA-010 | P2 | Payments | PayPal Checkout och Swish Handel i kassan. Order stannar `PENDING` tills capture/callback sätter `PAID`. Kräver `PAYPAL_*` respektive Swish-nummer, certifikat och `APP_URL` på https. | Unit | done |
 | EA-011 | P3 | Auth | Förstudie inloggning/orderhistorik | Unit + E2E | todo |
+| EA-018 | P3 | Mail | **Mailserver för orderbekräftelse**, när butiken går mot skarpt läge. Sätt upp SMTP för **test** och **produktion** var för sig (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`). Bekräftelsen finns redan: den skickas när ordern blir `PAID`. Utan SMTP sparas samma text i `mail-outbox/` och tacksidan säger att mailet inte nått inkorgen. | Unit | todo |
 
 ## Definition of Done (DoD)
 

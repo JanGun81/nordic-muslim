@@ -3,8 +3,15 @@
  * Anropar bara API-kontraktet – ingen Prisma här.
  */
 
-import type { CreateOrderInput } from "@/lib/core/types/order";
-import type { CreatedOrderDto, CreateOrderErrorBody, CreateOrderResponse, ProductDto } from "@/lib/api-contract/types";
+import type { CreateOrderInput, PaymentMethodName } from "@/lib/core/types/order";
+import type {
+  CreatedOrderDto,
+  CreateOrderErrorBody,
+  CreateOrderResponse,
+  PayPalPaymentDto,
+  ProductDto,
+  SwishPaymentDto,
+} from "@/lib/api-contract/types";
 import { findVariant, variantPriceCents } from "@/lib/product-variant";
 
 export interface CheckoutCartItem {
@@ -14,8 +21,25 @@ export interface CheckoutCartItem {
 }
 
 export type PostCreateOrderResult =
-  | { ok: true; order: CreatedOrderDto }
+  | {
+      ok: true;
+      order: CreatedOrderDto;
+      payment: PayPalPaymentDto | SwishPaymentDto | null;
+      emailSent: "delivered" | "outbox" | "skipped";
+    }
   | { ok: false; errors: string[] };
+
+export function thankYouPath(
+  emailSent?: "delivered" | "outbox" | "skipped",
+  orderId?: string,
+): string {
+  const params = new URLSearchParams();
+  if (emailSent === "delivered") params.set("mail", "skickad");
+  if (emailSent === "outbox") params.set("mail", "test");
+  if (orderId) params.set("order", orderId);
+  const query = params.toString();
+  return query ? `/kassa/tack?${query}` : "/kassa/tack";
+}
 
 const FALLBACK_ERROR = "Kunde inte slutföra beställningen. Försök igen.";
 const NETWORK_ERROR = "Kunde inte skicka beställningen. Kontrollera nätverket och försök igen.";
@@ -25,6 +49,7 @@ export function buildCreateOrderInput(params: {
   customerEmail: string;
   customerAddress: string;
   customerPhone: string;
+  paymentMethod: PaymentMethodName;
   items: CheckoutCartItem[];
 }): CreateOrderInput {
   const phone = params.customerPhone.trim();
@@ -33,6 +58,7 @@ export function buildCreateOrderInput(params: {
     customerEmail: params.customerEmail.trim(),
     customerAddress: params.customerAddress.trim(),
     customerPhone: phone.length > 0 ? phone : null,
+    paymentMethod: params.paymentMethod,
     items: params.items.map(({ product, quantity, variantId }) => {
       const variant = findVariant(product.variants, variantId);
       return {
@@ -49,7 +75,17 @@ export function parseCreateOrderResponse(status: number, body: unknown): PostCre
   if (status === 201) {
     const order = (body as Partial<CreateOrderResponse> | null)?.order;
     if (order && typeof order.id === "string" && typeof order.totalCents === "number") {
-      return { ok: true, order: order as CreatedOrderDto };
+      const payment = (body as Partial<CreateOrderResponse> | null)?.payment ?? null;
+      const emailSent = (body as { emailSent?: unknown }).emailSent;
+      return {
+        ok: true,
+        order: order as CreatedOrderDto,
+        payment,
+        emailSent:
+          emailSent === "delivered" || emailSent === "outbox" || emailSent === "skipped"
+            ? emailSent
+            : "skipped",
+      };
     }
   }
 

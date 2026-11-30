@@ -2,6 +2,14 @@
 
 Kort logg över relevanta produkt-/varumärkes- och UI-ändringar (ej full git-historik).
 
+## 2026-11-29
+
+### Betalning
+
+- Kassan tar betalt med PayPal eller Swish. Ordern blir `PAID` först när PayPal har capture eller Swish har bekräftat status.
+- PayPal skickar kunden tillbaka till `/kassa/paypal/return`. Avbrott landar på `/kassa/paypal/avbruten` och varukorgen finns kvar.
+- Swish öppnas via länk eller QR. Sidan väntar tills betalningen är godkänd.
+
 ## 2026-11-08
 
 ### Wizard

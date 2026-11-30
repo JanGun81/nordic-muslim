@@ -4,7 +4,9 @@
 
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -18,8 +20,23 @@ function formatPrice(cents: number) {
 }
 
 export default function TackPage() {
+  return (
+    <Suspense fallback={<p className="p-8 text-gray-700">Laddar bekräftelsen …</p>}>
+      <TackContent />
+    </Suspense>
+  );
+}
+
+function TackContent() {
   const { lastOrder } = useCart();
   const order = lastOrder;
+  const mail = useSearchParams().get("mail");
+  const lead =
+    mail === "skickad"
+      ? "Vi har tagit emot din beställning. En bekräftelse med sammanställningen är skickad till din e-post."
+      : mail === "test"
+        ? "Vi har tagit emot din beställning. Bekräftelsen är sparad i testläge och skickas till e-posten när mailservern är kopplad."
+        : "Vi har tagit emot din beställning. Betalningen är registrerad, och vi återkommer om leveransen.";
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -31,10 +48,7 @@ export default function TackPage() {
 
       <main className="flex-1 container mx-auto px-4 py-8">
         <div className="max-w-lg mx-auto text-center">
-          <p className="text-xl text-gray-800 mb-6">
-            Vi har tagit emot din beställning. Du får en bekräftelse till din e-post när
-            betalning och leverans är kopplade.
-          </p>
+          <p className="text-xl text-gray-800 mb-6">{lead}</p>
 
           {order && order.items.length > 0 && (
             <div className="rounded-xl bg-warm-50 border border-warm-200 p-4 text-left mb-8">

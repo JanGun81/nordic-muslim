@@ -71,8 +71,27 @@ export interface CreatedOrderDto {
   createdAt: string;
 }
 
+export interface PayPalPaymentDto {
+  method: "PAYPAL";
+  approvalUrl: string;
+  /** Satt i testläge. Ingen riktig betalning. */
+  test?: boolean;
+}
+
+export interface SwishPaymentDto {
+  method: "SWISH";
+  deeplink: string | null;
+  qrDataUrl: string | null;
+  /** Satt i testläge. Ingen riktig betalning. */
+  test?: boolean;
+}
+
+export type EmailNoticeDto = "delivered" | "outbox" | "skipped";
+
 export interface CreateOrderResponse {
   order: CreatedOrderDto;
+  payment: PayPalPaymentDto | SwishPaymentDto;
+  emailSent: EmailNoticeDto;
 }
 
 /** POST /api/orders – validerings- eller affärsfel. */

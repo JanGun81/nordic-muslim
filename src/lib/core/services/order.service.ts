@@ -98,6 +98,7 @@ export class OrderService {
           ? input.customerPhone.trim()
           : null,
       totalCents,
+      paymentMethod: input.paymentMethod,
       items: resolvedLines.map((line) => ({
         productId: line.productId,
         productVariantId: line.productVariantId ?? null,

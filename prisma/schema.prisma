@@ -82,6 +82,8 @@ model Order {
   customerPhone  String?
   totalCents     Int
   status         OrderStatus @default(PENDING)
+  paymentMethod  PaymentMethod?
+  paymentRef     String?       @unique
   items          OrderItem[]
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
@@ -111,4 +113,9 @@ enum OrderStatus {
   PENDING
   PAID
   CANCELLED
+}
+
+enum PaymentMethod {
+  PAYPAL
+  SWISH
 }

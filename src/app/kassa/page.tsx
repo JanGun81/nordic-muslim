@@ -11,9 +11,10 @@ import { useCart } from "@/lib/cart-context";
 import { CartSummary } from "@/components/CartSummary";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { buildCreateOrderInput, postCreateOrder } from "@/lib/checkout-order";
+import { buildCreateOrderInput, postCreateOrder, thankYouPath } from "@/lib/checkout-order";
 import { findVariant, variantPriceCents } from "@/lib/product-variant";
-import { useState, FormEvent } from "react";
+import { toSwishPayerAlias } from "@/lib/core/payments/swish-phone";
+import { useEffect, useState } from "react";
 
 function formatPrice(cents: number) {
   return new Intl.NumberFormat("sv-SE", {
@@ -22,19 +23,95 @@ function formatPrice(cents: number) {
   }).format(cents / 100);
 }
 
+type SwishWait = {
+  orderId: string;
+  deeplink: string | null;
+  qrDataUrl: string | null;
+};
+
+function isLocalThankYou(approvalUrl: string) {
+  try {
+    const url = new URL(approvalUrl, window.location.origin);
+    return url.origin === window.location.origin && url.pathname.startsWith("/kassa/tack");
+  } catch {
+    return false;
+  }
+}
+
 export default function KassaPage() {
   const router = useRouter();
-  const { items, itemCount, totalCents, submitOrder } = useCart();
+  const { items, itemCount, totalCents, submitOrder, persistCart, cartReady } = useCart();
   const [submitting, setSubmitting] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
+  const [methods, setMethods] = useState<{ paypal: boolean; swish: boolean; test: boolean } | null>(
+    null,
+  );
+  const [swishWait, setSwishWait] = useState<SwishWait | null>(null);
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (itemCount === 0) return;
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/payments/methods")
+      .then((res) => res.json())
+      .then((body: { paypal?: boolean; swish?: boolean; test?: boolean }) => {
+        if (!cancelled) {
+          setMethods({
+            paypal: Boolean(body.paypal),
+            swish: Boolean(body.swish),
+            test: Boolean(body.test),
+          });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setMethods({ paypal: false, swish: false, test: false });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!swishWait) return;
+    let stopped = false;
+    const tick = async () => {
+      try {
+        const res = await fetch(
+          `/api/payments/swish/status?orderId=${encodeURIComponent(swishWait.orderId)}`,
+        );
+        const body = (await res.json()) as { status?: string; emailSent?: "delivered" | "outbox" | "skipped" };
+        if (stopped) return;
+        if (body.status === "PAID") {
+          stopped = true;
+          submitOrder(swishWait.orderId);
+          router.push(thankYouPath(body.emailSent));
+        } else if (body.status === "CANCELLED") {
+          stopped = true;
+          setSwishWait(null);
+          setSubmitting(false);
+          setErrors(["Swish-betalningen avbröts eller nekades."]);
+        }
+      } catch {
+        /* nästa försök */
+      }
+    };
+    const timer = window.setInterval(tick, 2000);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+    };
+  }, [router, submitOrder, swishWait]);
+
+  const pay = async (method: "PAYPAL" | "SWISH") => {
+    if (itemCount === 0 || submitting) return;
+    const form = document.getElementById("checkout-form");
+    if (form instanceof HTMLFormElement && !form.reportValidity()) return;
+    if (method === "SWISH" && !toSwishPayerAlias(phone)) {
+      setErrors(["Swish kräver ett svenskt mobilnummer, till exempel 0701234567."]);
+      return;
+    }
     setSubmitting(true);
     setErrors([]);
 
@@ -44,6 +121,7 @@ export default function KassaPage() {
         customerEmail: email,
         customerAddress: address,
         customerPhone: phone,
+        paymentMethod: method,
         items,
       }),
     );
@@ -54,11 +132,53 @@ export default function KassaPage() {
       return;
     }
 
-    submitOrder(result.order.id);
-    router.push("/kassa/tack");
+    if (result.payment?.test) {
+      submitOrder(result.order.id);
+      router.push(thankYouPath(result.emailSent));
+      return;
+    }
+
+    if (result.payment?.method === "PAYPAL" && result.payment.approvalUrl) {
+      if (isLocalThankYou(result.payment.approvalUrl)) {
+        submitOrder(result.order.id);
+        router.push(thankYouPath(result.emailSent));
+        return;
+      }
+      persistCart();
+      window.location.assign(result.payment.approvalUrl);
+      return;
+    }
+
+    if (result.payment?.method === "SWISH") {
+      setSwishWait({
+        orderId: result.order.id,
+        deeplink: result.payment.deeplink,
+        qrDataUrl: result.payment.qrDataUrl,
+      });
+      return;
+    }
+
+    setErrors(["Betalningen kunde inte startas."]);
+    setSubmitting(false);
   };
 
-  if (itemCount === 0 && items.length === 0 && !submitting) {
+  if (!cartReady) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <SiteHeader
+          variant="page"
+          pageTitle="Kassa"
+          back={{ href: "/produkter", label: "Tillbaka" }}
+        />
+        <main className="flex-1 container mx-auto px-4 py-8">
+          <p className="text-gray-600">Laddar varukorg …</p>
+        </main>
+        <SiteFooter />
+      </div>
+    );
+  }
+
+  if (itemCount === 0 && items.length === 0 && !submitting && !swishWait) {
     return (
       <div className="min-h-screen flex flex-col">
         <SiteHeader
@@ -94,7 +214,11 @@ export default function KassaPage() {
             Fyll i dina uppgifter. Ingen inloggning krävs – du beställer som gäst.
           </p>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form
+            id="checkout-form"
+            onSubmit={(event) => event.preventDefault()}
+            className="space-y-6"
+          >
             <div className="rounded-xl bg-white border border-warm-200 shadow-soft p-4 space-y-4">
               <h2 className="font-semibold text-gray-800">Kontaktuppgifter</h2>
               <div>
@@ -127,7 +251,7 @@ export default function KassaPage() {
               </div>
               <div>
                 <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
-                  Telefon (valfritt)
+                  Mobilnummer (krävs för Swish)
                 </label>
                 <input
                   id="phone"
@@ -175,11 +299,6 @@ export default function KassaPage() {
               </p>
             </div>
 
-            <p className="text-xs text-gray-500">
-              Betalning och leveransmetod läggs till i ett senare steg. Beställningen sparas när du
-              klickar på Slutför beställning.
-            </p>
-
             {errors.length > 0 && (
               <div
                 role="alert"
@@ -193,13 +312,62 @@ export default function KassaPage() {
               </div>
             )}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="nm-btn w-full rounded-lg py-3 text-base font-semibold disabled:opacity-70 transition-colors"
-            >
-              {submitting ? "Skickar …" : "Slutför beställning"}
-            </button>
+            {swishWait ? (
+              <div className="rounded-xl bg-white border border-warm-200 shadow-soft p-4 space-y-3 text-center">
+                <h2 className="font-semibold text-gray-800">Öppna Swish och godkänn</h2>
+                <p className="text-sm text-gray-600">
+                  Betalningen ligger i Swish-appen. Sidan går vidare när den är betald.
+                </p>
+                {swishWait.qrDataUrl && (
+                  <img
+                    src={swishWait.qrDataUrl}
+                    alt="QR-kod för Swish"
+                    className="mx-auto h-56 w-56"
+                  />
+                )}
+                {swishWait.deeplink && (
+                  <a href={swishWait.deeplink} className="nm-btn inline-flex rounded-lg px-4 py-3 font-semibold">
+                    Öppna Swish
+                  </a>
+                )}
+              </div>
+            ) : (
+              <>
+                <p className="text-xs text-gray-500">
+                  {methods?.test
+                    ? "Testläge. Ingen riktig betalning dras. Ordern markeras som betald så du kan prova flödet."
+                    : "Välj PayPal eller Swish. Ordern sparas som betald först när betalningen gått igenom."}
+                </p>
+                {methods && !methods.test && !methods.paypal && (
+                  <p className="text-xs text-gray-500">
+                    PayPal aktiveras när klient-id och hemlighet finns i miljön.
+                  </p>
+                )}
+                {methods && !methods.test && !methods.swish && (
+                  <p className="text-xs text-gray-500">
+                    Swish aktiveras när Swish-nummer, certifikat och en publik https-adress finns.
+                  </p>
+                )}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    disabled={submitting || !methods?.paypal}
+                    onClick={() => pay("PAYPAL")}
+                    className="nm-btn w-full rounded-lg py-3 text-base font-semibold disabled:opacity-70 transition-colors"
+                  >
+                    {submitting ? "Skickar …" : "Betala med PayPal"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={submitting || !methods?.swish}
+                    onClick={() => pay("SWISH")}
+                    className="w-full rounded-lg border border-warm-300 bg-white py-3 text-base font-semibold text-gray-800 disabled:opacity-70"
+                  >
+                    Betala med Swish
+                  </button>
+                </div>
+              </>
+            )}
           </form>
 
           <div className="mt-8 lg:hidden">

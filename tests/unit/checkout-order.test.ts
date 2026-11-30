@@ -28,6 +28,7 @@ describe("buildCreateOrderInput", () => {
       customerEmail: "amina@example.com",
       customerAddress: "Exempelvägen 10, 12345 Uppsala",
       customerPhone: "0701234567",
+      paymentMethod: "PAYPAL",
       items: [{ product, quantity: 2 }],
     });
 
@@ -36,6 +37,7 @@ describe("buildCreateOrderInput", () => {
       customerEmail: "amina@example.com",
       customerAddress: "Exempelvägen 10, 12345 Uppsala",
       customerPhone: "0701234567",
+      paymentMethod: "PAYPAL",
       items: [{ productId: "prod-1", productVariantId: null, quantity: 2, unitPriceCents: 34900 }],
     });
   });
@@ -62,6 +64,7 @@ describe("buildCreateOrderInput", () => {
       customerEmail: "a@b.se",
       customerAddress: "Gatan 1",
       customerPhone: "",
+      paymentMethod: "PAYPAL",
       items: [{ product: withVariant, quantity: 1, variantId: "var-1" }],
     });
     expect(input.items[0]).toEqual({
@@ -78,6 +81,7 @@ describe("buildCreateOrderInput", () => {
       customerEmail: "a@b.se",
       customerAddress: "Gatan 1",
       customerPhone: "   ",
+      paymentMethod: "PAYPAL",
       items: [{ product, quantity: 1 }],
     });
 
@@ -141,6 +145,7 @@ describe("postCreateOrder", () => {
       customerEmail: "a@b.se",
       customerAddress: "Gatan 1",
       customerPhone: "",
+      paymentMethod: "PAYPAL",
       items: [{ product, quantity: 1 }],
     });
 
@@ -165,6 +170,7 @@ describe("postCreateOrder", () => {
         customerEmail: "a@b.se",
         customerAddress: "Gatan 1",
         customerPhone: "",
+        paymentMethod: "PAYPAL",
         items: [{ product, quantity: 1 }],
       }),
       fetchMock as unknown as typeof fetch,

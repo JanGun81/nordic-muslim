@@ -8,6 +8,7 @@ describe("Order API validation", () => {
       customerEmail: "amina@example.com",
       customerAddress: "Exempelvagen 10, 12345 Uppsala",
       customerPhone: "0701234567",
+      paymentMethod: "PAYPAL",
       items: [{ productId: "p1", quantity: 1, unitPriceCents: 29900 }],
     });
 
@@ -23,6 +24,7 @@ describe("Order API validation", () => {
       customerEmail: "amina@example.com",
       customerAddress: "Exempelvagen 10, 12345 Uppsala",
       customerPhone: "0701234567",
+      paymentMethod: "PAYPAL",
       items: [{ productId: "p1", productVariantId: "var-9", quantity: 1, unitPriceCents: 29900 }],
     });
 
