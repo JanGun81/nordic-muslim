@@ -12,10 +12,25 @@ export interface Product {
   imageUrl: string | null;
   categoryId: string;
   inStock: boolean;
+  occasions: string[];
   createdAt: Date;
   updatedAt: Date;
 }
 
+export interface ProductVariant {
+  id: string;
+  productId: string;
+  style: string | null;
+  color: string | null;
+  size: string | null;
+  material: string | null;
+  sku: string | null;
+  priceCents: number | null;
+  imageUrl: string | null;
+  inStock: boolean;
+}
+
 export interface ProductWithCategory extends Product {
   category: { id: string; name: string; slug: string };
+  variants: ProductVariant[];
 }

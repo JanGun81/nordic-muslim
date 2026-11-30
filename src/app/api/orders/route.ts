@@ -1,11 +1,11 @@
 /**
- * API: POST /api/orders – skapa gästbeställning via tjänstelagret.
+ * API: POST /api/orders – skapa gästbeställning och starta PayPal eller Swish.
  */
 
 import { NextResponse } from "next/server";
 import { validateCreateOrderRequest } from "@/lib/api-contract/order";
 import type { CreateOrderErrorBody, CreateOrderResponse } from "@/lib/api-contract/types";
-import { orderService } from "@/lib/core/services";
+import { checkoutService } from "@/lib/core/services";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const result = await orderService.createOrder(validated.value);
+  const result = await checkoutService.placeOrder(validated.value);
   if (!result.ok) {
     return NextResponse.json(
       { errors: result.errors } satisfies CreateOrderErrorBody,
@@ -41,6 +41,8 @@ export async function POST(request: Request) {
       status: result.order.status,
       createdAt: result.order.createdAt.toISOString(),
     },
+    payment: result.payment,
+    emailSent: result.emailSent,
   };
   return NextResponse.json(response, { status: 201 });
 }

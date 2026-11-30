@@ -1,4 +1,5 @@
-import type { CreateOrderInput, OrderItemInput } from "@/lib/core/types/order";
+import type { CreateOrderInput, OrderItemInput, PaymentMethodName } from "@/lib/core/types/order";
+import { toSwishPayerAlias } from "@/lib/core/payments/swish-phone";
 
 type ValidationResult =
   | { ok: true; value: CreateOrderInput }
@@ -35,6 +36,10 @@ function validateItems(items: unknown, errors: string[]): OrderItemInput[] {
     ) {
       normalized.push({
         productId: row.productId,
+        productVariantId:
+          typeof row.productVariantId === "string" && row.productVariantId.trim().length > 0
+            ? row.productVariantId
+            : null,
         quantity: row.quantity,
         unitPriceCents: row.unitPriceCents,
       });
@@ -60,6 +65,12 @@ export function validateCreateOrderRequest(input: unknown): ValidationResult {
 
   const items = validateItems(body.items, errors);
   const phone = typeof body.customerPhone === "string" ? body.customerPhone : null;
+  const paymentMethod = (body as { paymentMethod?: unknown }).paymentMethod;
+  if (paymentMethod !== "PAYPAL" && paymentMethod !== "SWISH") {
+    errors.push("paymentMethod måste vara PAYPAL eller SWISH.");
+  } else if (paymentMethod === "SWISH" && !toSwishPayerAlias(phone)) {
+    errors.push("Swish kräver ett svenskt mobilnummer.");
+  }
 
   if (errors.length > 0) {
     return { ok: false, errors };
@@ -72,6 +83,7 @@ export function validateCreateOrderRequest(input: unknown): ValidationResult {
       customerEmail: body.customerEmail as string,
       customerAddress: body.customerAddress as string,
       customerPhone: phone,
+      paymentMethod: paymentMethod as PaymentMethodName,
       items,
     },
   };

@@ -14,9 +14,11 @@ const baseProduct: ProductWithCategory = {
   imageUrl: null,
   categoryId: "cat-1",
   inStock: true,
+  occasions: [],
   createdAt: new Date("2025-01-01"),
   updatedAt: new Date("2025-01-01"),
   category: { id: "cat-1", name: "Dirac", slug: "dirac" },
+  variants: [],
 };
 
 function createMocks(overrides?: {
@@ -58,6 +60,11 @@ function createMocks(overrides?: {
       status: "PENDING",
       createdAt: new Date("2025-01-02T12:00:00.000Z"),
     }),
+    findById: vi.fn(),
+    findByPaymentRef: vi.fn(),
+    findConfirmation: vi.fn(),
+    setPaymentRef: vi.fn(),
+    setStatus: vi.fn(),
   };
 
   return { productRepo, orderRepo };
@@ -68,6 +75,7 @@ const validInput: CreateOrderInput = {
   customerEmail: "ali@example.com",
   customerAddress: "Testgatan 1, 11122 Stockholm",
   customerPhone: null,
+  paymentMethod: "PAYPAL",
   items: [{ productId: "p1", quantity: 1, unitPriceCents: 29900 }],
 };
 
@@ -80,6 +88,7 @@ describe("OrderService", () => {
       customerEmail: "ali@example.com",
       customerAddress: "Testgatan 1, 11122 Stockholm",
       customerPhone: null,
+      paymentMethod: "PAYPAL",
       items: [
         { productId: "p1", quantity: 2, unitPriceCents: 34900 },
         { productId: "p2", quantity: 1, unitPriceCents: 12900 },
@@ -146,6 +155,55 @@ describe("OrderService", () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.errors.join(" ")).toMatch(/priset|varukorgen/i);
+    expect(orderRepo.create).not.toHaveBeenCalled();
+  });
+
+  it("createOrder sparar productVariantId och variantpris", async () => {
+    const { productRepo, orderRepo } = createMocks({
+      product: {
+        variants: [
+          {
+            id: "var-1",
+            productId: "p1",
+            style: null,
+            color: "Grön",
+            size: null,
+            material: null,
+            sku: null,
+            priceCents: 31000,
+            imageUrl: "/images/abaya_green.jpg",
+            inStock: true,
+          },
+        ],
+      },
+    });
+    const service = new OrderService(productRepo, orderRepo);
+
+    const result = await service.createOrder({
+      ...validInput,
+      items: [{ productId: "p1", productVariantId: "var-1", quantity: 1, unitPriceCents: 31000 }],
+    });
+
+    expect(result.ok).toBe(true);
+    expect(orderRepo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        items: [expect.objectContaining({ productVariantId: "var-1", unitPriceCents: 31000 })],
+      }),
+    );
+  });
+
+  it("createOrder underkänner okänd variant", async () => {
+    const { productRepo, orderRepo } = createMocks();
+    const service = new OrderService(productRepo, orderRepo);
+
+    const result = await service.createOrder({
+      ...validInput,
+      items: [{ productId: "p1", productVariantId: "saknas", quantity: 1, unitPriceCents: 29900 }],
+    });
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors.join(" ")).toMatch(/varianten hittades inte/i);
     expect(orderRepo.create).not.toHaveBeenCalled();
   });
 

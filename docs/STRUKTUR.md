@@ -27,14 +27,15 @@ Denna fil beskriver hur kodbasen är organiserad, vilka lager som gäller och hu
 east-african-shop/
 ├── docs/                    # Denna dokumentation
 ├── prisma/
-│   ├── schema.prisma        # Category, Product, ProductVariant, Order, OrderItem (PostgreSQL)
+│   ├── schema.prisma        # Category, Occasion, Product, ProductVariant, Order, OrderItem (PostgreSQL)
 │   └── seed.js              # Exempelkategorier och 3 produkter
 ├── public/                  # Statiska filer, PWA-output (workbox), manifest.json
 ├── src/
 │   ├── app/                 # App Router: sidor + API
 │   │   ├── api/categories/  # GET /api/categories
-│   │   ├── api/products/    # GET /api/products
-│   │   ├── bestall/         # Wizard (placeholder – ej byggd)
+│   │   ├── api/occasions/   # GET /api/occasions
+│   │   ├── api/products/    # GET /api/products och GET /api/products/[slug]
+│   │   ├── bestall/         # Wizard: tillfälle → variant → varukorg
 │   │   ├── kassa/           # Gästkassa + tacksida
 │   │   ├── produkter/       # Produktlista med varukorg
 │   │   ├── layout.tsx       # Root: CartProvider, lg:pr-56, CategoryNavRail (Suspense)
@@ -68,6 +69,13 @@ east-african-shop/
 
 Om databasen saknas eller anrop misslyckas returneras tom lista; `ProductGrid` faller då tillbaka på `demo-products.ts`.
 
+## Dataflöde: tillfällen (wizard)
+
+1. `OrderWizard` hämtar `GET /api/occasions` tillsammans med produkterna.
+2. Routen `src/app/api/occasions/route.ts` anropar `occasionService.getAllOccasions()`.
+3. `OccasionService` använder `IOccasionRepository` (`PrismaOccasionRepository`).
+4. Vid fel/tom DB används `demo-occasions.ts`. Produkter kopplas via sluggar i `Product.occasions`.
+
 ## Dataflöde: kategorier (meny)
 
 1. `SiteHeader` (mobil) och `CategoryNavRail` (`lg+`) hämtar `GET /api/categories`.
@@ -87,6 +95,7 @@ Om databasen saknas eller anrop misslyckas returneras tom lista; `ProductGrid` f
 | Modell | Syfte |
 |--------|--------|
 | **`Category`** | Produktkategori i butiken (t.ex. Dirac, Baatis). Varje `Product` har exakt en `categoryId`. |
+| **`Occasion`** | Tillfälle i wizarden (t.ex. Vardag, Festligt). Katalog som kan utökas; `Product.occasions` lagrar matching sluggar. |
 | **`Product`** | Grundprodukt: namn, slug, pris (öre), kategori, lagerflagga m.m. |
 | **`ProductVariant`** | **Variant** av samma produkt för kläd-dimensioner: valfria fält `style`, `color`, `size`, `material`, valfri `sku`, valfritt eget `priceCents` (annars ärvs pris från `Product` i affärslogik). En produkt kan ha **noll eller många** varianter – wizarden (`/bestall`) ska utgå från unika värden i dessa rader när den byggs ut (se `docs/BACKLOG.md`, EA-015). |
 | **`Order` / `OrderItem`** | Beställning och orderrader. `OrderItem` har alltid `productId`; **`productVariantId` är valfri** så man kan låsa vilken färg/storlek/stil som köptes. |
@@ -110,6 +119,8 @@ Delade typer ligger i `src/lib/api-contract/`. När nya endpoints läggs till: d
 | `tests/unit/product.service.test.ts` | ProductService mot mockat repository |
 | `tests/unit/order.service.test.ts`, `tests/unit/order.api.test.ts` | Orderberäkning och validering av order-payload |
 | `tests/unit/category.service.test.ts` | CategoryService mot mockat repository |
+| `tests/unit/occasion.service.test.ts` | OccasionService mot mockat repository |
+| `tests/unit/wizard.test.ts` | Wizardsteg: tillfälle, varianter, tomt sortiment |
 | `tests/e2e/home.spec.ts` | Startsida, API products/categories, höger sidopanel på stor skärm |
 
 Kör: `npm run test` respektive `npm run test:e2e` (kräver `npx playwright install` första gången). Playwright startar dev-server på **port 3030** som standard (se `playwright.config.ts`) så den inte krockar med manuell `npm run dev` på 3000.

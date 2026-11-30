@@ -16,6 +16,7 @@ npm install
 # Kopiera miljövariabler och sätt DATABASE_URL
 cp .env.example .env
 # Redigera .env och ange din PostgreSQL-URL
+# Eller starta lokal Postgres: docker compose up -d
 
 # Skapa tabeller (utan migreringar)
 npm run db:push
@@ -62,6 +63,15 @@ Utan databas fungerar sidan fortfarande: startsidan och **Alla produkter** visar
 ## Inloggning
 
 Just nu finns **ingen inloggning** – beställningar görs som gäst. Inloggning kan läggas till senare (t.ex. NextAuth, Clerk) och kopplas till beställningar och orderhistorik.
+
+## Betalning
+
+Kassan har **PayPal** och **Swish**. Sätt `PAYMENT_MODE=test` i `.env` för att prova hela flödet utan riktiga pengar: ordern markeras som betald. Ta bort den raden när riktiga nycklar finns.
+
+När ordern är betald skickas en sammanställning. Lokalt tar Mailpit emot den (`docker compose up -d`, inkorg på http://localhost:8025). Utan `SMTP_HOST` sparas samma text i `mail-outbox/`.
+
+- **PayPal:** `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`. `PAYPAL_ENV=sandbox` mot testkonton, `live` mot riktiga betalningar. `APP_URL` får vara `http://localhost:3000` lokalt.
+- **Swish:** Swish Handel-nummer i `SWISH_PAYEE_ALIAS`, bankens certifikat i `SWISH_CERT_PATH` (`.p12`, eller cert + `SWISH_KEY_PATH`), och `APP_URL` som en publik `https://`-adress så Swish kan anropa `/api/payments/swish/callback`. `SWISH_ENV=test` mot Swish MSS, `prod` mot skarpa betalningar.
 
 ## Showroom på GitHub Pages
 

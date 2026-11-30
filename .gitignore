@@ -34,7 +34,7 @@ Thumbs.db
 # Nested clone (ska inte committas som submodule)
 Boutique_East-Africa/
 
-# Testing
+mail-outbox/
 playwright-report
 test-results
 coverage

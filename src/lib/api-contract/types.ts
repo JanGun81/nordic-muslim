@@ -9,6 +9,18 @@ export interface ProductCategoryDto {
   slug: string;
 }
 
+export interface ProductVariantDto {
+  id: string;
+  style: string | null;
+  color: string | null;
+  size: string | null;
+  material: string | null;
+  sku: string | null;
+  priceCents: number | null;
+  imageUrl: string | null;
+  inStock: boolean;
+}
+
 export interface ProductDto {
   id: string;
   name: string;
@@ -21,6 +33,21 @@ export interface ProductDto {
   inStock: boolean;
   createdAt: string; // ISO
   updatedAt: string;
+  variants?: ProductVariantDto[];
+  /** Tillfällen för wizarden – sluggar som matchar Occasion.slug. */
+  occasions?: string[];
+}
+
+/** GET /api/occasions – katalog av tillfällen för wizard steg 1. */
+export interface OccasionDto {
+  id: string;
+  name: string;
+  slug: string;
+  imageUrl?: string | null;
+}
+
+export interface OccasionsResponse {
+  occasions: OccasionDto[];
 }
 
 export interface ProductsResponse {
@@ -44,8 +71,27 @@ export interface CreatedOrderDto {
   createdAt: string;
 }
 
+export interface PayPalPaymentDto {
+  method: "PAYPAL";
+  approvalUrl: string;
+  /** Satt i testläge. Ingen riktig betalning. */
+  test?: boolean;
+}
+
+export interface SwishPaymentDto {
+  method: "SWISH";
+  deeplink: string | null;
+  qrDataUrl: string | null;
+  /** Satt i testläge. Ingen riktig betalning. */
+  test?: boolean;
+}
+
+export type EmailNoticeDto = "delivered" | "outbox" | "skipped";
+
 export interface CreateOrderResponse {
   order: CreatedOrderDto;
+  payment: PayPalPaymentDto | SwishPaymentDto;
+  emailSent: EmailNoticeDto;
 }
 
 /** POST /api/orders – validerings- eller affärsfel. */

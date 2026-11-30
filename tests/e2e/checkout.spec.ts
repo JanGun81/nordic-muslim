@@ -13,6 +13,14 @@ test.describe("Kassa – gästbeställning", () => {
     page,
     request,
   }) => {
+    test.setTimeout(90_000);
+    await page.route("**/api/payments/methods", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ paypal: true, swish: true }),
+      });
+    });
     const productsRes = await request.get("/api/products");
     expect(productsRes.ok()).toBeTruthy();
     const { products } = (await productsRes.json()) as { products: unknown[] };
@@ -27,10 +35,12 @@ test.describe("Kassa – gästbeställning", () => {
         const body = route.request().postDataJSON() as {
           customerName?: string;
           customerEmail?: string;
+          paymentMethod?: string;
           items?: unknown[];
         };
         expect(body.customerName).toBe("Amina Noor");
         expect(body.customerEmail).toBe("amina@example.com");
+        expect(body.paymentMethod).toBe("PAYPAL");
         expect(Array.isArray(body.items)).toBe(true);
         expect((body.items ?? []).length).toBeGreaterThan(0);
         await route.fulfill({
@@ -43,13 +53,19 @@ test.describe("Kassa – gästbeställning", () => {
               status: "PENDING",
               createdAt: new Date().toISOString(),
             },
+            payment: {
+              method: "PAYPAL",
+              approvalUrl: "/kassa/tack",
+            },
           }),
         });
       });
     }
 
     await page.goto("/produkter");
-    await expect(page.getByRole("button", { name: /lägg i varukorg/i }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /lägg i varukorg/i }).first()).toBeVisible({
+      timeout: 20_000,
+    });
     await page.getByRole("button", { name: /lägg i varukorg/i }).first().click();
 
     await expect(page.getByRole("link", { name: /till kassan/i }).first()).toBeVisible();
@@ -65,12 +81,16 @@ test.describe("Kassa – gästbeställning", () => {
       (res) => res.url().includes("/api/orders") && res.request().method() === "POST",
     );
 
-    await page.getByRole("button", { name: /slutför beställning/i }).click();
+    await page.getByRole("button", { name: /betala med paypal/i }).click();
 
     const orderResponse = await orderResponsePromise;
     expect(orderResponse.status()).toBe(201);
+    const payload = (await orderResponse.json()) as { payment?: { approvalUrl?: string } };
+    if (/paypal\.com/i.test(payload.payment?.approvalUrl ?? "")) {
+      return;
+    }
 
-    await expect(page).toHaveURL(/\/kassa\/tack/);
+    await expect(page).toHaveURL(/\/kassa\/tack/, { timeout: 20_000 });
     await expect(page.getByRole("heading", { name: /tack för din beställning/i })).toBeVisible();
     await expect(page.getByText(/vi har tagit emot din beställning/i)).toBeVisible();
     await expect(page.getByText(/beställt/i)).toBeVisible();

@@ -1,5 +1,5 @@
 /**
- * Seed – 2–3 exempelprodukter med bilder (Unsplash, fri användning).
+ * Seed – kategorier, abaya-produkter och färgvarianter.
  * Kör: npx prisma db seed (eller node prisma/seed.js efter db push)
  */
 const { PrismaClient } = require("@prisma/client");
@@ -8,33 +8,56 @@ const prisma = new PrismaClient();
 const categories = [
   { name: "Dirac", slug: "dirac", description: "Somaliska dirac – vardag och fest" },
   { name: "Baatis", slug: "baatis", description: "Baatis och traditionella plagg" },
-  { name: "Unsi", slug: "unsi", description: "Rökelse, dofter och tillbehör" },
+  { name: "Klänningar", slug: "klanningar", description: "Abayas och klänningar" },
+];
+
+const occasions = [
+  { name: "Vardag", slug: "vardag", sortOrder: 0, imageUrl: "/images/occasion-vardag.png" },
+  { name: "Festligt", slug: "festligt", sortOrder: 1, imageUrl: "/images/occasion-festligt.png" },
+  { name: "Natt", slug: "natt", sortOrder: 2, imageUrl: "/images/occasion-natt.png" },
+  { name: "Bön", slug: "bon", sortOrder: 3, imageUrl: "/images/occasion-bon.png" },
 ];
 
 const products = [
   {
-    name: "Dirac – färgstark",
-    slug: "dirac-fargstark",
-    description: "Klassiskt dirac i starka färger, bekvämt och snyggt för vardag och tillfällen.",
-    priceCents: 34900,
-    categorySlug: "dirac",
-    imageUrl: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600&q=80",
+    name: "Typ 1: Abaya malaysian",
+    slug: "abaya-malaysian",
+    description: "Abaya Malaysia med över- och underdel.",
+    priceCents: 60000,
+    categorySlug: "klanningar",
+    imageUrl: "/images/abaya_brun.jpg",
+    occasions: ["vardag"],
+    variants: [
+      { color: "Brun", size: "54-58", imageUrl: "/images/abaya_brun.jpg" },
+      { color: "Grön", size: "54-58", imageUrl: "/images/abaya_green.jpg" },
+      { color: "Lila", size: "54-58", imageUrl: "/images/abaya_purple.jpg" },
+    ],
   },
   {
-    name: "Baatis – enkel modell",
-    slug: "baatis-enkel",
-    description: "Enkel och snygg baatis, lätt att kombinera. Tillgänglig i flera färger.",
-    priceCents: 27900,
-    categorySlug: "baatis",
-    imageUrl: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&q=80",
+    name: "Typ 2: Abaya lövdekor",
+    slug: "abaya-lovdekor",
+    description: "Abaya öppen, lövdekoration.",
+    priceCents: 60000,
+    categorySlug: "klanningar",
+    imageUrl: "/images/abaya_beige_dekor.jpg",
+    occasions: ["festligt"],
+    variants: [
+      { color: "Beige", size: "54-58", imageUrl: "/images/abaya_beige_dekor.jpg" },
+      { color: "Rosa", size: "54-58", imageUrl: "/images/abaya_pink_dekor.jpg" },
+    ],
   },
   {
-    name: "Unsi – naturrökelse",
-    slug: "unsi-naturrokelse",
-    description: "Äkta unsi (rökelse) för hemmet. Varm, behaglig doft.",
-    priceCents: 12900,
-    categorySlug: "unsi",
-    imageUrl: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&q=80",
+    name: "Typ 3: Abaya blomsterdekor",
+    slug: "abaya-blomsterdekor",
+    description: "Abaya blomsterdekor.",
+    priceCents: 60000,
+    categorySlug: "klanningar",
+    imageUrl: "/images/abaya_green_blomst_dekor.jpg",
+    occasions: ["festligt", "natt"],
+    variants: [
+      { color: "Grön", size: "54-58", imageUrl: "/images/abaya_green_blomst_dekor.jpg" },
+      { color: "Mörkblå", size: "54-58", imageUrl: "/images/abaya_dark_blue_blomst_dekor.jpg" },
+    ],
   },
 ];
 
@@ -47,9 +70,16 @@ async function main() {
       update: { name: c.name, description: c.description },
     });
   }
+  for (const o of occasions) {
+    await prisma.occasion.upsert({
+      where: { slug: o.slug },
+      create: o,
+      update: { name: o.name, sortOrder: o.sortOrder, imageUrl: o.imageUrl },
+    });
+  }
   for (const p of products) {
     const cat = created[p.categorySlug];
-    await prisma.product.upsert({
+    const product = await prisma.product.upsert({
       where: { slug: p.slug },
       create: {
         name: p.name,
@@ -58,16 +88,30 @@ async function main() {
         priceCents: p.priceCents,
         imageUrl: p.imageUrl,
         categoryId: cat.id,
+        occasions: p.occasions,
       },
       update: {
         name: p.name,
         description: p.description,
         priceCents: p.priceCents,
         imageUrl: p.imageUrl,
+        categoryId: cat.id,
+        occasions: p.occasions,
       },
     });
+    await prisma.productVariant.deleteMany({ where: { productId: product.id } });
+    for (const v of p.variants) {
+      await prisma.productVariant.create({
+        data: {
+          productId: product.id,
+          color: v.color,
+          size: v.size,
+          imageUrl: v.imageUrl,
+        },
+      });
+    }
   }
-  console.log("Seed klar: kategorier och 3 produkter skapade/uppdaterade.");
+  console.log("Seed klar: kategorier, tillfällen, 3 abayas och färgvarianter.");
 }
 
 main()
