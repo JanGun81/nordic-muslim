@@ -11,13 +11,13 @@ Levande backlogg för iterativ utveckling. Uppdateras löpande.
   - `feature/...` för implementation
   - `test/...` för testarbete
 
-## Epics (två spår)
+## Epics (tre spår)
 
-Arbetet delas i **två separata epics**. Kundwebben går först; admin kommer när huvudfunktionaliteten finns på plats. Detaljer under admin-epic **förfines senare**.
+Arbetet delas i tre epics. Kundwebben går först. Admin och skarp drift kommer när huvudfunktionaliteten finns på plats. Detaljer under admin-epic **förfines senare**.
 
 ### Epic A – Kundwebb (boutique för besökare)
 
-Mål: komplett kundresa i webbappen – produkter, varukorg, beställning, betalning/leverans i den ordning backloggen anger. Alla befintliga tickets `EA-001` och uppåt i tabellerna nedan hör till denna epic så länge inget annat anges.
+Mål: komplett kundresa i webbappen – produkter, varukorg, beställning, betalning/leverans i den ordning backloggen anger. Tickets `EA-001` och uppåt hör till denna epic, utom de som står under Epic C.
 
 ### Epic B – Admin (administrera webbappen)
 
@@ -72,7 +72,15 @@ Fokus efter P1-orderflödet: produktvyer **och** beställningswizarden på `/bes
 | EA-009 | P3 | PWA | Lägg till `icon-192.png` och `icon-512.png` | N/A | todo |
 | EA-010 | P2 | Payments | PayPal Checkout och Swish Handel i kassan. Order stannar `PENDING` tills capture/callback sätter `PAID`. Kräver `PAYPAL_*` respektive Swish-nummer, certifikat och `APP_URL` på https. | Unit | done |
 | EA-011 | P3 | Auth | Förstudie inloggning/orderhistorik | Unit + E2E | todo |
-| EA-018 | P3 | Mail | **Mailserver för orderbekräftelse**, när butiken går mot skarpt läge. Sätt upp SMTP för **test** och **produktion** var för sig (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`). Bekräftelsen finns redan: den skickas när ordern blir `PAID`. Utan SMTP sparas samma text i `mail-outbox/` och tacksidan säger att mailet inte nått inkorgen. | Unit | todo |
+| EA-019 | P3 | Mail | **Lokal testmail (steg före skarp mailserver).** Mailpit via `docker compose`: SMTP på port 1025, webbinkorg på http://localhost:8025. Butiken pekar dit med `SMTP_HOST`, `SMTP_PORT` och `MAIL_FROM`. Bekräftelsen syns i inkorgen och lämnar inte maskinen. Utan de variablerna sparas texten i `mail-outbox/`. | Manuell | done |
+
+## Epic C – Skarp drift
+
+Mål: det som krävs när butiken lämnar den lokala testmaskinen. Hör inte till adminytan i Epic B.
+
+| ID | Prioritet | Typ | Beskrivning | Tester först | Status |
+|----|-----------|-----|-------------|--------------|--------|
+| EA-018 | P3 | Mail | **Produktionens mailserver** för orderbekräftelse. Egen SMTP för den skarpa butiken (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`) med avsändardomän, SPF och DKIM. Lokal test är EA-019. | Unit | todo |
 
 ## Definition of Done (DoD)
 

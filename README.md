@@ -68,7 +68,7 @@ Just nu finns **ingen inloggning** – beställningar görs som gäst. Inloggnin
 
 Kassan har **PayPal** och **Swish**. Sätt `PAYMENT_MODE=test` i `.env` för att prova hela flödet utan riktiga pengar: ordern markeras som betald. Ta bort den raden när riktiga nycklar finns.
 
-När ordern är betald skickas en sammanställning till kundens e-post om `SMTP_HOST` och `MAIL_FROM` är satta. Utan SMTP sparas samma text i `mail-outbox/` under utveckling.
+När ordern är betald skickas en sammanställning. Lokalt tar Mailpit emot den (`docker compose up -d`, inkorg på http://localhost:8025). Utan `SMTP_HOST` sparas samma text i `mail-outbox/`.
 
 - **PayPal:** `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`. `PAYPAL_ENV=sandbox` mot testkonton, `live` mot riktiga betalningar. `APP_URL` får vara `http://localhost:3000` lokalt.
 - **Swish:** Swish Handel-nummer i `SWISH_PAYEE_ALIAS`, bankens certifikat i `SWISH_CERT_PATH` (`.p12`, eller cert + `SWISH_KEY_PATH`), och `APP_URL` som en publik `https://`-adress så Swish kan anropa `/api/payments/swish/callback`. `SWISH_ENV=test` mot Swish MSS, `prod` mot skarpa betalningar.
