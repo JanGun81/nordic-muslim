@@ -323,7 +323,7 @@ export function OrderWizard() {
         </section>
       )}
 
-      {selection.occasionId && view.type !== "empty" && (
+      {selection.occasionId ? (
         <button
           type="button"
           className="mt-6 text-sm text-earth underline"
@@ -334,7 +334,7 @@ export function OrderWizard() {
         >
           Börja om
         </button>
-      )}
+      ) : null}
     </div>
   );
 }

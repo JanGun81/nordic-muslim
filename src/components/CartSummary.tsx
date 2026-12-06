@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
 import { findVariant, variantPriceCents } from "@/lib/product-variant";
 
@@ -12,7 +12,8 @@ function formatPrice(cents: number) {
 }
 
 export function CartSummary() {
-  const { items, itemCount, totalCents, removeItem } = useCart();
+  const router = useRouter();
+  const { items, itemCount, totalCents, removeItem, persistCart } = useCart();
 
   if (itemCount === 0) {
     return null;
@@ -54,12 +55,17 @@ export function CartSummary() {
         <span>Totalt</span>
         <span className="text-earth">{formatPrice(totalCents)}</span>
       </p>
-      <Link
+      <a
         href="/kassa"
         className="nm-btn mt-3 block w-full rounded-lg py-2.5 text-center text-sm font-medium transition-colors"
+        onClick={(event) => {
+          event.preventDefault();
+          persistCart();
+          router.push("/kassa");
+        }}
       >
         Till kassan
-      </Link>
+      </a>
     </div>
   );
 }

@@ -70,10 +70,14 @@ export function resolveWizardCatalog(
 }
 
 export function occasionOptions(products: ProductDto[], occasions: WizardOccasionOption[]) {
-  const catalog =
+  const catalog: WizardOccasionOption[] =
     occasions.length > 0
       ? occasions
-      : [...new Set(products.flatMap(productOccasions))].map((id) => ({ id, label: id }));
+      : [...new Set(products.flatMap(productOccasions))].map((id) => ({
+          id,
+          label: id,
+          imageUrl: null,
+        }));
 
   return catalog.map((occasion) => ({
     id: occasion.id,
@@ -88,7 +92,7 @@ function productOccasions(product: ProductDto): string[] {
 }
 
 function linesFor(products: ProductDto[]): WizardLine[] {
-  return products.flatMap((product) => {
+  return products.flatMap((product): WizardLine[] => {
     const variants = product.variants ?? [];
     if (variants.length === 0) return [{ product, variant: null }];
     return variants.map((variant) => ({ product, variant }));
