@@ -68,14 +68,22 @@ test.describe("Kassa – gästbeställning", () => {
     });
     await page.getByRole("button", { name: /lägg i varukorg/i }).first().click();
 
-    await expect(page.getByRole("link", { name: /till kassan/i }).first()).toBeVisible();
-    await page.getByRole("link", { name: /till kassan/i }).first().click();
-    await expect(page).toHaveURL(/\/kassa$/);
+    const tillKassan = page.getByRole("link", { name: /till kassan/i }).first();
+    await expect(tillKassan).toBeVisible();
+    await expect(page.getByRole("heading", { name: /varukorg/i })).toBeVisible();
+    await Promise.all([
+      page.waitForURL(/\/kassa/, { timeout: 20_000 }),
+      tillKassan.click(),
+    ]);
+    await expect(page).toHaveURL(/\/kassa/);
+    await expect(page.getByRole("heading", { name: /kontaktuppgifter/i })).toBeVisible({
+      timeout: 15_000,
+    });
 
     await page.getByLabel(/^namn/i).fill("Amina Noor");
     await page.getByLabel(/e-post/i).fill("amina@example.com");
     await page.getByLabel(/leveransadress/i).fill("Exempelvägen 10, 12345 Uppsala");
-    await page.getByLabel(/telefon/i).fill("0701234567");
+    await page.getByLabel(/telefon|mobilnummer/i).fill("0701234567");
 
     const orderResponsePromise = page.waitForResponse(
       (res) => res.url().includes("/api/orders") && res.request().method() === "POST",

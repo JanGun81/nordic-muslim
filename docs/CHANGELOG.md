@@ -2,6 +2,14 @@
 
 Kort logg över relevanta produkt-/varumärkes- och UI-ändringar (ej full git-historik).
 
+## 2026-12-06
+
+### Epic A – avslutande poster
+
+- **EA-009:** `public/icon-192.png` och `public/icon-512.png` (Nordic Muslim NM-ikon). Script: `scripts/generate-pwa-icons.mjs`.
+- **EA-011:** Förstudie kundinloggning/orderhistorik i `docs/AUTH-FORSTUDIE.md` (Auth.js + magic link rekommenderas; ingen auth-kod i ticketen).
+- **EA-019** bekräftad klar (Mailpit). Epic A kundwebb-tickets i backloggen är därmed `done`; Epic B/C orörda.
+
 ## 2026-11-29
 
 ### Betalning

@@ -19,6 +19,8 @@ Arbetet delas i tre epics. Kundwebben går först. Admin och skarp drift kommer 
 
 Mål: komplett kundresa i webbappen – produkter, varukorg, beställning, betalning/leverans i den ordning backloggen anger. Tickets `EA-001` och uppåt hör till denna epic, utom de som står under Epic C.
 
+**Epic A status (2026-12-06):** alla Epic A-poster i denna backlogg är `done` (inkl. EA-009 PWA-ikoner och EA-011 auth-förstudie). Nästa större spår är Epic B (admin) eller Epic C (skarp drift) – startas separat.
+
 ### Epic B – Admin (administrera webbappen)
 
 Mål: skyddad yta där du kan sköta sortiment och ev. inlägg utan att röra kod. **Startas efter Epic A:s kärna** (orderflöde m.m. enligt din prioritering). Omfattning och uppdelning i mindre stories refinas löpande.
@@ -69,18 +71,19 @@ Fokus efter P1-orderflödet: produktvyer **och** beställningswizarden på `/bes
 
 | ID | Prioritet | Typ | Beskrivning | Tester först | Status |
 |----|-----------|-----|-------------|--------------|--------|
-| EA-009 | P3 | PWA | Lägg till `icon-192.png` och `icon-512.png` | N/A | todo |
+| EA-009 | P3 | PWA | **`public/icon-192.png` och `public/icon-512.png`** (espresso/guld “NM”-ikon, maskable-säker zon). Genereras med `node scripts/generate-pwa-icons.mjs`. Refereras från `manifest.json`. | N/A | done |
 | EA-010 | P2 | Payments | PayPal Checkout och Swish Handel i kassan. Order stannar `PENDING` tills capture/callback sätter `PAID`. Kräver `PAYPAL_*` respektive Swish-nummer, certifikat och `APP_URL` på https. | Unit | done |
-| EA-011 | P3 | Auth | Förstudie inloggning/orderhistorik | Unit + E2E | todo |
+| EA-011 | P3 | Auth | **Förstudie inloggning/orderhistorik** – se `docs/AUTH-FORSTUDIE.md`. Rekommenderar Auth.js + magic link, `User`↔`Order`, gästkassa kvar; implementation i senare AUTH-stories (Unit + E2E där). | N/A (förstudie) | done |
 | EA-019 | P3 | Mail | **Lokal testmail (steg före skarp mailserver).** Mailpit via `docker compose`: SMTP på port 1025, webbinkorg på http://localhost:8025. Butiken pekar dit med `SMTP_HOST`, `SMTP_PORT` och `MAIL_FROM`. Bekräftelsen syns i inkorgen och lämnar inte maskinen. Utan de variablerna sparas texten i `mail-outbox/`. | Manuell | done |
 
 ## Epic C – Skarp drift
 
-Mål: det som krävs när butiken lämnar den lokala testmaskinen. Hör inte till adminytan i Epic B.
+Mål: det som krävs när butiken lämnar den lokala testmaskinen. Hör inte till adminytan i Epic B. Butiken ska stå på en liten alltid-på-server, eftersom Swish behöver en publik https-adress som svarar direkt. Ordermailet är en separat tjänst.
 
 | ID | Prioritet | Typ | Beskrivning | Tester först | Status |
 |----|-----------|-----|-------------|--------------|--------|
-| EA-018 | P3 | Mail | **Produktionens mailserver** för orderbekräftelse. Egen SMTP för den skarpa butiken (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`) med avsändardomän, SPF och DKIM. Lokal test är EA-019. | Unit | todo |
+| EA-020 | P2 | Drift | **UpCloud i Stockholm**, alltid på, så Swish har en publik https-adress. Next.js och PostgreSQL på samma server. Minsta vettiga plan är 1 processor och 2 GB minne, cirka 100 kr/månad inklusive moms. 2 processorer och 4 GB ligger runt 180 kr. Svenskt bolag med egna hallar (GleSYS) kostar mer för samma sak, ungefär 250–370 kr. | Manuell | todo |
+| EA-018 | P3 | Mail | **Brevo för orderbekräftelse i skarpt läge.** Gratis SMTP, 300 mejl per dygn, servrar i EU. Avsändare är butikens egen domän med SPF och DKIM. Test och produktion är två konton eller två avsändare hos samma leverantör. Lokal test är EA-019 (Mailpit), inte den här posten. | Manuell | todo |
 
 ## Definition of Done (DoD)
 

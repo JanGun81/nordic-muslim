@@ -251,7 +251,7 @@ export default function KassaPage() {
               </div>
               <div>
                 <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
-                  Mobilnummer (krävs för Swish)
+                  Telefon / mobilnummer (krävs för Swish)
                 </label>
                 <input
                   id="phone"
