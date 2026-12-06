@@ -6,6 +6,7 @@
 import { prisma } from "@/lib/db";
 import type { IProductRepository } from "./product.repository";
 import type { ProductVariant, ProductWithCategory } from "@/lib/core/types/product";
+import type { CreateProductInput, UpdateProductInput } from "@/lib/core/types/product-write";
 
 const categorySelect = { id: true, name: true, slug: true } as const;
 
@@ -104,5 +105,90 @@ export class PrismaProductRepository implements IProductRepository {
       orderBy: { name: "asc" },
     });
     return rows.map(mapRow);
+  }
+
+  async create(input: CreateProductInput): Promise<ProductWithCategory> {
+    const row = await prisma.product.create({
+      data: {
+        name: input.name,
+        slug: input.slug,
+        description: input.description ?? null,
+        priceCents: input.priceCents,
+        imageUrl: input.imageUrl ?? null,
+        categoryId: input.categoryId,
+        inStock: input.inStock ?? true,
+        occasions: input.occasions ?? [],
+        variants: input.variants?.length
+          ? {
+              create: input.variants.map((v) => ({
+                style: v.style ?? null,
+                color: v.color ?? null,
+                size: v.size ?? null,
+                material: v.material ?? null,
+                sku: v.sku ?? null,
+                priceCents: v.priceCents ?? null,
+                imageUrl: v.imageUrl ?? null,
+                inStock: v.inStock ?? true,
+              })),
+            }
+          : undefined,
+      },
+      include: includeProduct,
+    });
+    return mapRow(row);
+  }
+
+  async update(id: string, input: UpdateProductInput): Promise<ProductWithCategory | null> {
+    const existing = await prisma.product.findUnique({ where: { id } });
+    if (!existing) {
+      return null;
+    }
+
+    const row = await prisma.$transaction(async (tx) => {
+      if (input.variants !== undefined) {
+        await tx.productVariant.deleteMany({ where: { productId: id } });
+        if (input.variants.length > 0) {
+          await tx.productVariant.createMany({
+            data: input.variants.map((v) => ({
+              productId: id,
+              style: v.style ?? null,
+              color: v.color ?? null,
+              size: v.size ?? null,
+              material: v.material ?? null,
+              sku: v.sku ?? null,
+              priceCents: v.priceCents ?? null,
+              imageUrl: v.imageUrl ?? null,
+              inStock: v.inStock ?? true,
+            })),
+          });
+        }
+      }
+
+      return tx.product.update({
+        where: { id },
+        data: {
+          ...(input.name !== undefined ? { name: input.name } : {}),
+          ...(input.slug !== undefined ? { slug: input.slug } : {}),
+          ...(input.description !== undefined ? { description: input.description } : {}),
+          ...(input.priceCents !== undefined ? { priceCents: input.priceCents } : {}),
+          ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
+          ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
+          ...(input.inStock !== undefined ? { inStock: input.inStock } : {}),
+          ...(input.occasions !== undefined ? { occasions: input.occasions } : {}),
+        },
+        include: includeProduct,
+      });
+    });
+
+    return mapRow(row);
+  }
+
+  async delete(id: string): Promise<boolean> {
+    const existing = await prisma.product.findUnique({ where: { id } });
+    if (!existing) {
+      return false;
+    }
+    await prisma.product.delete({ where: { id } });
+    return true;
   }
 }
