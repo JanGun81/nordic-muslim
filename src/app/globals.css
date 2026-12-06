@@ -33,3 +33,13 @@ body {
 .nm-btn:hover {
   background: #342c28;
 }
+
+/* Admin har egen layout utan vänsterspår. */
+body:has([data-admin-shell]) .storefront-shell {
+  padding-left: 0;
+}
+
+body:has([data-admin-shell]) .storefront-shell {
+  /* reset lg:pl-56 from utility on the shell */
+  padding-left: 0 !important;
+}

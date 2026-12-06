@@ -51,6 +51,9 @@ function createMocks(overrides?: {
     }),
     findBySlug: vi.fn(),
     findByCategoryId: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
   };
 
   const orderRepo: IOrderRepository = {

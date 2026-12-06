@@ -27,34 +27,39 @@ Denna fil beskriver hur kodbasen är organiserad, vilka lager som gäller och hu
 east-african-shop/
 ├── docs/                    # Denna dokumentation
 ├── prisma/
-│   ├── schema.prisma        # Category, Occasion, Product, ProductVariant, Order, OrderItem (PostgreSQL)
-│   └── seed.js              # Exempelkategorier och 3 produkter
+│   ├── schema.prisma        # Category, Occasion, Product, ProductVariant, Order, OrderItem, User (PostgreSQL)
+│   └── seed.js              # Kategorier, produkter + admin via ADMIN_EMAIL/PASSWORD
 ├── public/                  # Statiska filer, PWA-output (workbox), manifest.json
 ├── src/
 │   ├── app/                 # App Router: sidor + API
+│   │   ├── admin/           # Admin UI: login, översikt, produkt-CRUD (ADM-001–003)
+│   │   ├── api/admin/       # Skyddade admin-API:er (produkter)
+│   │   ├── api/auth/        # Auth.js handlers
 │   │   ├── api/categories/  # GET /api/categories
 │   │   ├── api/occasions/   # GET /api/occasions
 │   │   ├── api/products/    # GET /api/products och GET /api/products/[slug]
 │   │   ├── bestall/         # Wizard: tillfälle → variant → varukorg
 │   │   ├── kassa/           # Gästkassa + tacksida
 │   │   ├── produkter/       # Produktlista med varukorg
-│   │   ├── layout.tsx       # Root: CartProvider, lg:pr-56, CategoryNavRail (Suspense)
+│   │   ├── layout.tsx       # Root: CartProvider, lg:pl-56, CategoryNavRail (Suspense)
 │   │   ├── page.tsx         # Startsida
 │   │   └── globals.css      # Design tokens / Tailwind
-│   ├── components/          # ProductCard, ProductGrid, CartSummary, SiteHeader, CategoryNavRail
+│   ├── components/          # ProductCard, ProductGrid, CartSummary, SiteHeader, CategoryNavRail, Admin*
+│   ├── middleware.ts        # Skyddar /admin och /api/admin
 │   └── lib/
-│       ├── api-contract/    # DTO-typer + validering (t.ex. types.ts, order.ts)
+│       ├── auth.ts / auth.config.ts # Auth.js Credentials (admin) + edge-config
+│       ├── api-contract/    # DTO-typer + validering (types, order, product)
 │       ├── core/
-│       │   ├── repositories/ # Product + Category repositories + Prisma-implementationer
-│       │   ├── services/     # ProductService, CategoryService + factory (index.ts)
-│       │   └── types/        # Domänmodell (t.ex. ProductWithCategory)
+│       │   ├── repositories/ # Product, Category, User + Prisma-implementationer
+│       │   ├── services/     # ProductService, AdminAuthService, CategoryService + factory
+│       │   └── types/        # Domänmodell (t.ex. ProductWithCategory, User)
 │       ├── cart-context.tsx  # Client-side varukorg (React Context)
 │       ├── db.ts             # Prisma singleton
 │       ├── demo-products.ts  # Fallback när DB saknas eller är tom
 │       └── demo-categories.ts # Fallback för kategorimeny om /api/categories saknar DB
 ├── tests/
-│   ├── e2e/                 # Playwright (startsida, länkar, API)
-│   └── unit/                # Vitest (ProductService, OrderService, order-API-validering m.m.)
+│   ├── e2e/                 # Playwright (startsida, admin, wizard, checkout)
+│   └── unit/                # Vitest (services, admin API, validering m.m.)
 ├── next.config.ts           # Bilder (Unsplash), PWA-wrapper
 └── package.json
 ```
@@ -121,27 +126,29 @@ Delade typer ligger i `src/lib/api-contract/`. När nya endpoints läggs till: d
 | `tests/unit/category.service.test.ts` | CategoryService mot mockat repository |
 | `tests/unit/occasion.service.test.ts` | OccasionService mot mockat repository |
 | `tests/unit/wizard.test.ts` | Wizardsteg: tillfälle, varianter, tomt sortiment |
-| `tests/e2e/home.spec.ts` | Startsida, API products/categories, höger sidopanel på stor skärm |
+| `tests/e2e/home.spec.ts` | Startsida, API products/categories, vänster sidopanel på stor skärm |
+| `tests/e2e/admin.spec.ts` | Admin login, navigation, skapa produkt |
+| `tests/unit/admin-auth.service.test.ts` | AdminAuthService credentials |
+| `tests/unit/admin.products.route.test.ts` | Admin produkt-API |
 
 Kör: `npm run test` respektive `npm run test:e2e` (kräver `npx playwright install` första gången). Playwright startar dev-server på **port 3030** som standard (se `playwright.config.ts`) så den inte krockar med manuell `npm run dev` på 3000.
 
 ## Miljövariabler
 
 - `DATABASE_URL` – PostgreSQL-anslutningssträng (se `.env.example`).
+- `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` – admin-inloggning (Epic B).
 
 ---
 
 ## Var du står och väg framåt (checklista)
 
-**Redan på plats:** startsida, produktlista med demo/DB-data och **filter via `?kategori=`**, **kategorimeny** (API + hamburger + vänster sidopanel på stor skärm), varukorg, gästkassa med tacksida och betalning (PayPal/Swish), repository-mönster för produkter och kategorier, GET `/api/products` och GET `/api/categories`, Prisma-modeller för order + produktvarianter (kör `db:push` mot Postgres), beställningswizard `/bestall`, order- och kategori-tester, PWA med ikoner, lokal Mailpit (`EA-019`), auth-förstudie (`docs/AUTH-FORSTUDIE.md`), grundläggande E2E.
+**Redan på plats:** kundwebb (Epic A), plus **admin** (ADM-001–003): Auth.js Credentials, `/admin`, produkt-CRUD via `/api/admin/products`.
 
 **Naturliga nästa steg (prioritera efter behov):**
 
-1. **Order i drift** – `POST /api/orders`, repository som skriver `Order`/`OrderItem`; koppla kassan till API:t (backlogg EA-002–EA-003).
-2. **Betalning & leverans** – t.ex. Stripe/Klarna, fraktval (kan vara senare fas).
-3. **Produktdetaljsida** – route `app/produkter/[slug]/page.tsx` + `GET /api/products/[slug]` (tjänsten har redan `getProductBySlug`).
-4. **Wizard på `/bestall`** – steg-för-steg enligt backlogg EA-008–EA-014.
-5. **PWA-ikoner** – `public/icon-192.png` och `public/icon-512.png` (klara, EA-009; se rot-README).
-6. **Auth (valfritt)** – förstudie klar i `docs/AUTH-FORSTUDIE.md` (EA-011); implementation enligt AUTH-stories där.
+1. **ADM-004** – blogg/sidtexter när scope bestäms.
+2. **Kategori-CRUD** i admin (valfritt tillägg till ADM-003).
+3. **Kundauth** – enligt `docs/AUTH-FORSTUDIE.md` (separat från admin).
+4. **Epic C** – skarp drift (UpCloud, Brevo) – startas separat.
 
 Uppdatera denna fil när nya mappar eller lager tillkommer.

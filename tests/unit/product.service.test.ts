@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect, vi } from "vitest";
-import { ProductService } from "@/lib/core/services/product.service";
+import { ProductService, ProductServiceError } from "@/lib/core/services/product.service";
 import type { IProductRepository } from "@/lib/core/repositories/product.repository";
 import type { ProductWithCategory } from "@/lib/core/types/product";
 
@@ -30,6 +30,9 @@ function createMockRepo(): IProductRepository {
     findById: vi.fn().mockResolvedValue(mockProduct),
     findBySlug: vi.fn().mockResolvedValue(mockProduct),
     findByCategoryId: vi.fn().mockResolvedValue([mockProduct]),
+    create: vi.fn().mockResolvedValue(mockProduct),
+    update: vi.fn().mockResolvedValue(mockProduct),
+    delete: vi.fn().mockResolvedValue(true),
   };
 }
 
@@ -75,5 +78,71 @@ describe("ProductService", () => {
     await service.getProductsByCategory("cat-1");
 
     expect(repo.findByCategoryId).toHaveBeenCalledWith("cat-1");
+  });
+
+  it("createProduct skapar via repository när slug är ledig", async () => {
+    const repo = createMockRepo();
+    vi.mocked(repo.findBySlug).mockResolvedValueOnce(null);
+    const service = new ProductService(repo);
+
+    const created = await service.createProduct({
+      name: "Ny",
+      slug: "ny-produkt",
+      categoryId: "cat-1",
+      priceCents: 10000,
+    });
+
+    expect(repo.create).toHaveBeenCalled();
+    expect(created.slug).toBe("test-dirac");
+  });
+
+  it("createProduct kastar CONFLICT om slug finns", async () => {
+    const repo = createMockRepo();
+    const service = new ProductService(repo);
+
+    await expect(
+      service.createProduct({
+        name: "Ny",
+        slug: "test-dirac",
+        categoryId: "cat-1",
+        priceCents: 10000,
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" } satisfies Partial<ProductServiceError>);
+  });
+
+  it("updateProduct uppdaterar och returnerar produkt", async () => {
+    const repo = createMockRepo();
+    vi.mocked(repo.findBySlug).mockResolvedValueOnce(null);
+    const service = new ProductService(repo);
+
+    const updated = await service.updateProduct("1", { name: "Uppdaterad" });
+    expect(repo.update).toHaveBeenCalledWith("1", { name: "Uppdaterad" });
+    expect(updated.id).toBe("1");
+  });
+
+  it("updateProduct kastar NOT_FOUND när produkten saknas", async () => {
+    const repo = createMockRepo();
+    vi.mocked(repo.update).mockResolvedValueOnce(null);
+    const service = new ProductService(repo);
+
+    await expect(service.updateProduct("missing", { name: "X" })).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+  });
+
+  it("deleteProduct tar bort befintlig produkt", async () => {
+    const repo = createMockRepo();
+    const service = new ProductService(repo);
+
+    await service.deleteProduct("1");
+    expect(repo.delete).toHaveBeenCalledWith("1");
+  });
+
+  it("deleteProduct kastar NOT_FOUND när produkten saknas", async () => {
+    const repo = createMockRepo();
+    vi.mocked(repo.findById).mockResolvedValueOnce(null);
+    const service = new ProductService(repo);
+
+    await expect(service.deleteProduct("missing")).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });
