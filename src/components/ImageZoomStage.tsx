@@ -10,7 +10,8 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-function pinchDistance(touches: TouchList) {
+/** React.TouchList och DOM-TouchList delar inte typ – håll dig till koordinater. */
+function pinchDistance(touches: ArrayLike<{ clientX: number; clientY: number }>) {
   if (touches.length < 2) return 0;
   const dx = touches[0].clientX - touches[1].clientX;
   const dy = touches[0].clientY - touches[1].clientY;

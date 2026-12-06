@@ -45,5 +45,39 @@ async function makeIcon(size, outPath) {
   console.log(`${path.basename(outPath)}: ${meta.width}x${meta.height}, ${bytes} bytes`);
 }
 
+/** Bygger en enkel .ico med en inbäddad PNG (stöds av moderna webbläsare). */
+function pngToIco(pngBuffer) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0); // reserved
+  header.writeUInt16LE(1, 2); // ICO
+  header.writeUInt16LE(1, 4); // one image
+
+  const entry = Buffer.alloc(16);
+  entry.writeUInt8(0, 0); // width 0 => 256 (vi använder 32, skrivs nedan)
+  entry.writeUInt8(0, 1); // height 0 => 256
+  // Sätt 32x32 när källan är 32
+  entry.writeUInt8(32, 0);
+  entry.writeUInt8(32, 1);
+  entry.writeUInt8(0, 2); // colors
+  entry.writeUInt8(0, 3); // reserved
+  entry.writeUInt16LE(1, 4); // planes
+  entry.writeUInt16LE(32, 6); // bit count
+  entry.writeUInt32LE(pngBuffer.length, 8);
+  entry.writeUInt32LE(6 + 16, 12); // offset to image data
+
+  return Buffer.concat([header, entry, pngBuffer]);
+}
+
 await makeIcon(192, path.join(publicDir, "icon-192.png"));
 await makeIcon(512, path.join(publicDir, "icon-512.png"));
+
+const faviconPngPath = path.join(publicDir, "favicon-32.png");
+await makeIcon(32, faviconPngPath);
+const faviconPng = await sharp(faviconPngPath)
+  .resize(32, 32)
+  .png()
+  .toBuffer();
+const faviconIcoPath = path.join(publicDir, "favicon.ico");
+fs.writeFileSync(faviconIcoPath, pngToIco(faviconPng));
+fs.unlinkSync(faviconPngPath);
+console.log(`favicon.ico: ${fs.statSync(faviconIcoPath).size} bytes`);
