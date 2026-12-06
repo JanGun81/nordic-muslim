@@ -133,7 +133,7 @@ Kör: `npm run test` respektive `npm run test:e2e` (kräver `npx playwright inst
 
 ## Var du står och väg framåt (checklista)
 
-**Redan på plats:** startsida, produktlista med demo/DB-data och **filter via `?kategori=`**, **kategorimeny** (API + hamburger + höger sidopanel på stor skärm), varukorg, gästkassa med tacksida, repository-mönster för produkter och kategorier, GET `/api/products` och GET `/api/categories`, Prisma-modeller för order + produktvarianter (kör `db:push` mot Postgres), order- och kategori-tester, PWA-konfiguration, grundläggande E2E.
+**Redan på plats:** startsida, produktlista med demo/DB-data och **filter via `?kategori=`**, **kategorimeny** (API + hamburger + vänster sidopanel på stor skärm), varukorg, gästkassa med tacksida och betalning (PayPal/Swish), repository-mönster för produkter och kategorier, GET `/api/products` och GET `/api/categories`, Prisma-modeller för order + produktvarianter (kör `db:push` mot Postgres), beställningswizard `/bestall`, order- och kategori-tester, PWA med ikoner, lokal Mailpit (`EA-019`), auth-förstudie (`docs/AUTH-FORSTUDIE.md`), grundläggande E2E.
 
 **Naturliga nästa steg (prioritera efter behov):**
 
@@ -141,7 +141,7 @@ Kör: `npm run test` respektive `npm run test:e2e` (kräver `npx playwright inst
 2. **Betalning & leverans** – t.ex. Stripe/Klarna, fraktval (kan vara senare fas).
 3. **Produktdetaljsida** – route `app/produkter/[slug]/page.tsx` + `GET /api/products/[slug]` (tjänsten har redan `getProductBySlug`).
 4. **Wizard på `/bestall`** – steg-för-steg enligt backlogg EA-008–EA-014.
-5. **PWA-ikoner** – `public/icon-192.png` och `public/icon-512.png` (se rot-README).
-6. **Auth (valfritt)** – NextAuth/Clerk när orderhistorik krävs.
+5. **PWA-ikoner** – `public/icon-192.png` och `public/icon-512.png` (klara, EA-009; se rot-README).
+6. **Auth (valfritt)** – förstudie klar i `docs/AUTH-FORSTUDIE.md` (EA-011); implementation enligt AUTH-stories där.
 
 Uppdatera denna fil när nya mappar eller lager tillkommer.

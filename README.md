@@ -54,15 +54,19 @@ Utan databas fungerar sidan fortfarande: startsidan och **Alla produkter** visar
 - **`src/lib/db.ts`** – enda platsen som skapar Prisma-klienten
 - **`prisma/`** – schema och seed
 
-## PWA-ikoner – vad är det och var hittar jag dem?
+## PWA-ikoner
 
-**Vad det är:** PWA-ikoner är de bilder som syns när någon sparar sidan som app (t.ex. "Lägg till på hemskärmen" på mobil). Projektet förväntar sig **`public/icon-192.png`** (192×192 px) och **`public/icon-512.png`** (512×512 px).
+**`public/icon-192.png`** och **`public/icon-512.png`** (espresso/guld “NM”) används av `manifest.json` när sidan sparas som app. Återskapa dem med:
 
-**Var hittar jag dem?** (1) Egen logotyp – exportera i 192×192 och 512×512 PNG. (2) Nätgeneratorer – [PWA Asset Generator](https://www.pwabuilder.com/imageGenerator) eller [Favicon.io](https://favicon.io/); spara filerna i `public/`. (3) Tillfällig placeholder – enkel PNG i rätt storlek. Utan filerna fungerar PWA med standardikon.
+```bash
+node scripts/generate-pwa-icons.mjs
+```
+
+Byt gärna till egen logotyp senare (samma filnamn och storlekar).
 
 ## Inloggning
 
-Just nu finns **ingen inloggning** – beställningar görs som gäst. Inloggning kan läggas till senare (t.ex. NextAuth, Clerk) och kopplas till beställningar och orderhistorik.
+Just nu finns **ingen inloggning** – beställningar görs som gäst. Förstudie för kundkonto och orderhistorik: **[`docs/AUTH-FORSTUDIE.md`](docs/AUTH-FORSTUDIE.md)** (EA-011). Rekommendation: Auth.js med magic link; implementation i senare stories.
 
 ## Betalning
 
