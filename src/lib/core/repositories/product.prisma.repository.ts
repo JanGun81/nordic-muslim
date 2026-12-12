@@ -175,7 +175,9 @@ export class PrismaProductRepository implements IProductRepository {
           ...(input.description !== undefined ? { description: input.description } : {}),
           ...(input.priceCents !== undefined ? { priceCents: input.priceCents } : {}),
           ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
-          ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
+          ...(input.categoryId !== undefined
+            ? { category: { connect: { id: input.categoryId } } }
+            : {}),
           ...(input.inStock !== undefined ? { inStock: input.inStock } : {}),
           ...(input.stockQuantity !== undefined ? { stockQuantity: input.stockQuantity } : {}),
           ...(input.occasions !== undefined ? { occasions: input.occasions } : {}),
