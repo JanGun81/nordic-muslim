@@ -32,7 +32,8 @@ export default async function AdminProductsPage() {
                   {p.name}
                 </Link>
                 <p className="text-xs text-ink-muted">
-                  {p.slug} · {(p.priceCents / 100).toFixed(0)} kr · {p.category.name}
+                  {p.slug} · {(p.priceCents / 100).toFixed(0)} kr · {p.category.name} · antal{" "}
+                  {p.stockQuantity}
                   {!p.inStock ? " · ej i lager" : ""}
                 </p>
               </div>

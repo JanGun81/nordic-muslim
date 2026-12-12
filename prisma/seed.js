@@ -27,6 +27,7 @@ const products = [
     priceCents: 60000,
     categorySlug: "klanningar",
     imageUrl: "/images/abaya_brun.jpg",
+    stockQuantity: 12,
     occasions: ["vardag"],
     variants: [
       { color: "Brun", size: "54-58", imageUrl: "/images/abaya_brun.jpg" },
@@ -41,6 +42,7 @@ const products = [
     priceCents: 60000,
     categorySlug: "klanningar",
     imageUrl: "/images/abaya_beige_dekor.jpg",
+    stockQuantity: 8,
     occasions: ["festligt"],
     variants: [
       { color: "Beige", size: "54-58", imageUrl: "/images/abaya_beige_dekor.jpg" },
@@ -54,6 +56,7 @@ const products = [
     priceCents: 60000,
     categorySlug: "klanningar",
     imageUrl: "/images/abaya_green_blomst_dekor.jpg",
+    stockQuantity: 5,
     occasions: ["festligt", "natt"],
     variants: [
       { color: "Grön", size: "54-58", imageUrl: "/images/abaya_green_blomst_dekor.jpg" },
@@ -89,6 +92,7 @@ async function main() {
         priceCents: p.priceCents,
         imageUrl: p.imageUrl,
         categoryId: cat.id,
+        stockQuantity: p.stockQuantity ?? 0,
         occasions: p.occasions,
       },
       update: {
@@ -97,6 +101,7 @@ async function main() {
         priceCents: p.priceCents,
         imageUrl: p.imageUrl,
         categoryId: cat.id,
+        stockQuantity: p.stockQuantity ?? 0,
         occasions: p.occasions,
       },
     });

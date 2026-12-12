@@ -5,10 +5,10 @@
 import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/admin-session";
 import { validateUpdateProductRequest } from "@/lib/api-contract/product";
-import type { ProductResponse } from "@/lib/api-contract/types";
+import type { AdminProductResponse } from "@/lib/api-contract/types";
 import { productService } from "@/lib/core/services";
 import { ProductServiceError } from "@/lib/core/services/product.service";
-import { toProductDto } from "@/lib/product-dto";
+import { toAdminProductDto } from "@/lib/product-dto";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -21,9 +21,9 @@ export async function GET(_request: Request, context: RouteContext) {
   const { id } = await context.params;
   const product = await productService.getProductById(id);
   if (!product) {
-    return NextResponse.json({ product: null } satisfies ProductResponse, { status: 404 });
+    return NextResponse.json({ product: null } satisfies AdminProductResponse, { status: 404 });
   }
-  return NextResponse.json({ product: toProductDto(product) } satisfies ProductResponse);
+  return NextResponse.json({ product: toAdminProductDto(product) } satisfies AdminProductResponse);
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
@@ -48,7 +48,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   try {
     const product = await productService.updateProduct(id, parsed.value);
-    return NextResponse.json({ product: toProductDto(product) } satisfies ProductResponse);
+    return NextResponse.json({ product: toAdminProductDto(product) } satisfies AdminProductResponse);
   } catch (error) {
     if (error instanceof ProductServiceError) {
       const status =

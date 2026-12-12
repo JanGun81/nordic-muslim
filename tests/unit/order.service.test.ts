@@ -14,6 +14,7 @@ const baseProduct: ProductWithCategory = {
   imageUrl: null,
   categoryId: "cat-1",
   inStock: true,
+  stockQuantity: 4,
   occasions: [],
   createdAt: new Date("2025-01-01"),
   updatedAt: new Date("2025-01-01"),

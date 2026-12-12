@@ -85,11 +85,13 @@ test.describe("Admin – skyddad yta", () => {
     await expect(page.getByTestId("auto-slug-preview")).toContainText(`/produkter/${expectedSlug}`);
     await expect(page.getByRole("textbox", { name: "Slug", exact: true })).toHaveCount(0);
     await page.getByRole("spinbutton", { name: "Pris (SEK)" }).fill("450");
+    await page.getByRole("spinbutton", { name: "Antal" }).fill("6");
     await page.getByRole("button", { name: "Skapa produkt" }).click();
 
     await expect(page).toHaveURL(/\/admin\/produkter$/);
     await expect(page.getByRole("link", { name: createdName })).toBeVisible();
     await expect(page.getByRole("listitem").filter({ hasText: createdName })).toContainText(expectedSlug);
+    await expect(page.getByRole("listitem").filter({ hasText: createdName })).toContainText("antal 6");
 
     await page.getByRole("listitem").filter({ hasText: createdName }).getByRole("link", { name: "Redigera" }).click();
     await expect(page.getByRole("heading", { name: "Redigera produkt" })).toBeVisible();

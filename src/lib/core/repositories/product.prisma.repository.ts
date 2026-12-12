@@ -50,6 +50,7 @@ function mapRow(row: {
   imageUrl: string | null;
   categoryId: string;
   inStock: boolean;
+  stockQuantity: number;
   occasions: string[];
   createdAt: Date;
   updatedAt: Date;
@@ -65,6 +66,7 @@ function mapRow(row: {
     imageUrl: row.imageUrl,
     categoryId: row.categoryId,
     inStock: row.inStock,
+    stockQuantity: row.stockQuantity,
     occasions: row.occasions ?? [],
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -117,6 +119,7 @@ export class PrismaProductRepository implements IProductRepository {
         imageUrl: input.imageUrl ?? null,
         categoryId: input.categoryId,
         inStock: input.inStock ?? true,
+        stockQuantity: input.stockQuantity ?? 0,
         occasions: input.occasions ?? [],
         variants: input.variants?.length
           ? {
@@ -174,6 +177,7 @@ export class PrismaProductRepository implements IProductRepository {
           ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
           ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
           ...(input.inStock !== undefined ? { inStock: input.inStock } : {}),
+          ...(input.stockQuantity !== undefined ? { stockQuantity: input.stockQuantity } : {}),
           ...(input.occasions !== undefined ? { occasions: input.occasions } : {}),
         },
         include: includeProduct,

@@ -42,6 +42,8 @@ model Product {
   categoryId  String // FK till produktkategori (Category).
   category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   inStock     Boolean   @default(true)
+  /** Lagerantal – syns i admin, inte i publikt API. */
+  stockQuantity Int     @default(0)
   /** Tillfällen för wizarden, t.ex. vardag, festligt, natt, bon. */
   occasions   String[]  @default([])
   createdAt   DateTime  @default(now())

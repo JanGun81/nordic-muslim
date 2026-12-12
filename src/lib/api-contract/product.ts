@@ -97,6 +97,15 @@ export function validateCreateProductRequest(input: unknown): ValidationResult<C
   if (body.inStock !== undefined && typeof body.inStock !== "boolean") {
     errors.push("inStock måste vara boolean.");
   }
+  if (body.stockQuantity !== undefined) {
+    if (
+      typeof body.stockQuantity !== "number" ||
+      !Number.isInteger(body.stockQuantity) ||
+      body.stockQuantity < 0
+    ) {
+      errors.push("stockQuantity måste vara ett icke-negativt heltal.");
+    }
+  }
 
   const occasions = validateOccasions(body.occasions, errors);
   const variants = validateVariants(body.variants, errors);
@@ -121,6 +130,7 @@ export function validateCreateProductRequest(input: unknown): ValidationResult<C
         typeof body.imageUrl === "string" ? body.imageUrl : body.imageUrl === null ? null : undefined,
       categoryId: (body.categoryId as string).trim(),
       inStock: typeof body.inStock === "boolean" ? body.inStock : undefined,
+      stockQuantity: typeof body.stockQuantity === "number" ? body.stockQuantity : undefined,
       occasions,
       variants,
     },
@@ -158,6 +168,15 @@ export function validateUpdateProductRequest(input: unknown): ValidationResult<U
   if (body.inStock !== undefined && typeof body.inStock !== "boolean") {
     errors.push("inStock måste vara boolean.");
   }
+  if (body.stockQuantity !== undefined) {
+    if (
+      typeof body.stockQuantity !== "number" ||
+      !Number.isInteger(body.stockQuantity) ||
+      body.stockQuantity < 0
+    ) {
+      errors.push("stockQuantity måste vara ett icke-negativt heltal.");
+    }
+  }
 
   const occasions = validateOccasions(body.occasions, errors);
   const variants = validateVariants(body.variants, errors);
@@ -170,6 +189,7 @@ export function validateUpdateProductRequest(input: unknown): ValidationResult<U
     body.imageUrl !== undefined ||
     body.categoryId !== undefined ||
     body.inStock !== undefined ||
+    body.stockQuantity !== undefined ||
     body.occasions !== undefined ||
     body.variants !== undefined;
 
@@ -197,6 +217,7 @@ export function validateUpdateProductRequest(input: unknown): ValidationResult<U
         typeof body.imageUrl === "string" ? body.imageUrl : body.imageUrl === null ? null : undefined,
       categoryId: typeof body.categoryId === "string" ? body.categoryId.trim() : undefined,
       inStock: typeof body.inStock === "boolean" ? body.inStock : undefined,
+      stockQuantity: typeof body.stockQuantity === "number" ? body.stockQuantity : undefined,
       occasions,
       variants,
     },

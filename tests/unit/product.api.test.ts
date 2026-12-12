@@ -58,4 +58,14 @@ describe("validateUpdateProductRequest", () => {
       expect(result.value.inStock).toBe(false);
     }
   });
+
+  it("accepterar stockQuantity och avvisar negativa värden", () => {
+    const ok = validateUpdateProductRequest({ stockQuantity: 12 });
+    expect(ok.ok).toBe(true);
+    if (ok.ok) {
+      expect(ok.value.stockQuantity).toBe(12);
+    }
+    const bad = validateUpdateProductRequest({ stockQuantity: -1 });
+    expect(bad.ok).toBe(false);
+  });
 });

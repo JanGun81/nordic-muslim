@@ -5,10 +5,10 @@
 import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/admin-session";
 import { validateCreateProductRequest } from "@/lib/api-contract/product";
-import type { ProductResponse, ProductsResponse } from "@/lib/api-contract/types";
+import type { AdminProductResponse, AdminProductsResponse } from "@/lib/api-contract/types";
 import { productService } from "@/lib/core/services";
 import { ProductServiceError } from "@/lib/core/services/product.service";
-import { toProductDto } from "@/lib/product-dto";
+import { toAdminProductDto } from "@/lib/product-dto";
 
 export async function GET() {
   const gate = await requireAdminSession();
@@ -17,7 +17,7 @@ export async function GET() {
   }
 
   const products = await productService.getAllProducts();
-  const response: ProductsResponse = { products: products.map(toProductDto) };
+  const response: AdminProductsResponse = { products: products.map(toAdminProductDto) };
   return NextResponse.json(response);
 }
 
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
 
   try {
     const product = await productService.createProduct(parsed.value);
-    const response: ProductResponse = { product: toProductDto(product) };
+    const response: AdminProductResponse = { product: toAdminProductDto(product) };
     return NextResponse.json(response, { status: 201 });
   } catch (error) {
     if (error instanceof ProductServiceError) {

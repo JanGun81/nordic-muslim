@@ -5,7 +5,7 @@
 import { notFound } from "next/navigation";
 import { AdminProductForm } from "@/components/AdminProductForm";
 import { categoryService, occasionService, productService } from "@/lib/core/services";
-import { toProductDto } from "@/lib/product-dto";
+import { toAdminProductDto } from "@/lib/product-dto";
 
 export default async function AdminEditProductPage({
   params,
@@ -36,7 +36,7 @@ export default async function AdminEditProductPage({
             slug: o.slug,
             imageUrl: o.imageUrl,
           }))}
-          product={toProductDto(product)}
+          product={toAdminProductDto(product)}
         />
       </div>
     </div>

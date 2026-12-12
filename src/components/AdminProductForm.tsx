@@ -7,13 +7,13 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { OccasionDto, ProductCategoryDto, ProductDto } from "@/lib/api-contract/types";
+import type { AdminProductDto, OccasionDto, ProductCategoryDto } from "@/lib/api-contract/types";
 import { slugFromName } from "@/lib/slug";
 
 type Props = {
   categories: ProductCategoryDto[];
   occasionsCatalog: OccasionDto[];
-  product?: ProductDto;
+  product?: AdminProductDto;
 };
 
 export function AdminProductForm({ categories, occasionsCatalog, product }: Props) {
@@ -26,6 +26,7 @@ export function AdminProductForm({ categories, occasionsCatalog, product }: Prop
   );
   const [imageUrl, setImageUrl] = useState(product?.imageUrl ?? "");
   const [categoryId, setCategoryId] = useState(product?.categoryId ?? categories[0]?.id ?? "");
+  const [stockQuantity, setStockQuantity] = useState(String(product?.stockQuantity ?? 0));
   const [inStock, setInStock] = useState(product?.inStock ?? true);
   const [selectedOccasions, setSelectedOccasions] = useState<string[]>(product?.occasions ?? []);
   const [error, setError] = useState<string | null>(null);
@@ -54,6 +55,12 @@ export function AdminProductForm({ categories, occasionsCatalog, product }: Prop
     setSaving(true);
 
     const priceCents = Math.round(Number(priceSek) * 100);
+    const parsedQuantity = Number(stockQuantity);
+    if (!Number.isInteger(parsedQuantity) || parsedQuantity < 0) {
+      setError("Antal måste vara ett icke-negativt heltal.");
+      return;
+    }
+
     const payload = {
       name: name.trim(),
       slug: generatedSlug,
@@ -61,6 +68,7 @@ export function AdminProductForm({ categories, occasionsCatalog, product }: Prop
       priceCents,
       imageUrl: imageUrl.trim() || null,
       categoryId,
+      stockQuantity: parsedQuantity,
       inStock,
       occasions: selectedOccasions,
     };
@@ -74,7 +82,7 @@ export function AdminProductForm({ categories, occasionsCatalog, product }: Prop
           body: JSON.stringify(payload),
         },
       );
-      const data = (await res.json()) as { errors?: string[]; product?: ProductDto };
+      const data = (await res.json()) as { errors?: string[]; product?: AdminProductDto };
       if (!res.ok) {
         setError(data.errors?.join(" ") ?? "Kunde inte spara.");
         setSaving(false);
@@ -134,6 +142,20 @@ export function AdminProductForm({ categories, occasionsCatalog, product }: Prop
           onChange={(e) => setPriceSek(e.target.value)}
           className="mt-1 w-full rounded border border-warm-300 bg-white px-3 py-2"
         />
+      </label>
+
+      <label className="block text-sm">
+        <span>Antal</span>
+        <input
+          required
+          type="number"
+          min={0}
+          step={1}
+          value={stockQuantity}
+          onChange={(e) => setStockQuantity(e.target.value)}
+          className="mt-1 w-full rounded border border-warm-300 bg-white px-3 py-2"
+        />
+        <span className="mt-1 block text-xs text-ink-muted">Syns bara i admin, inte i butiken.</span>
       </label>
 
       <label className="block text-sm">

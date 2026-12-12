@@ -41,6 +41,7 @@ const sampleProduct = {
   imageUrl: null,
   categoryId: "c1",
   inStock: true,
+  stockQuantity: 7,
   occasions: [],
   createdAt: new Date("2026-01-01T00:00:00.000Z"),
   updatedAt: new Date("2026-01-01T00:00:00.000Z"),
@@ -76,8 +77,9 @@ describe("Admin product API", () => {
     getAllProductsMock.mockResolvedValue([sampleProduct]);
     const res = await GET();
     expect(res.status).toBe(200);
-    const json = (await res.json()) as { products: { slug: string }[] };
+    const json = (await res.json()) as { products: { slug: string; stockQuantity: number }[] };
     expect(json.products[0]?.slug).toBe("test");
+    expect(json.products[0]?.stockQuantity).toBe(7);
   });
 
   it("POST /api/admin/products skapar produkt", async () => {

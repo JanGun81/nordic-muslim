@@ -21,6 +21,7 @@ export interface CreateProductInput {
   imageUrl?: string | null;
   categoryId: string;
   inStock?: boolean;
+  stockQuantity?: number;
   occasions?: string[];
   variants?: ProductVariantWriteInput[];
 }
@@ -33,6 +34,7 @@ export interface UpdateProductInput {
   imageUrl?: string | null;
   categoryId?: string;
   inStock?: boolean;
+  stockQuantity?: number;
   occasions?: string[];
   /** Om satt ersätts alla varianter. Utelämnad = behåll befintliga. */
   variants?: ProductVariantWriteInput[];
