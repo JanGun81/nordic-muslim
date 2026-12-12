@@ -73,6 +73,15 @@ export function SiteHeader({ variant, pageTitle, back }: SiteHeaderProps) {
           Beställ steg för steg
         </Link>
       </li>
+      <li>
+        <Link
+          href="/nyheter"
+          className="block rounded-lg px-3 py-2 text-[#f5f0e8]/95 hover:bg-white/10 text-sm"
+          onClick={closeMenu}
+        >
+          Nyheter
+        </Link>
+      </li>
     </ul>
   );
 

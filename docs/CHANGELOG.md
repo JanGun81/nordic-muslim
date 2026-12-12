@@ -14,7 +14,7 @@ Kort logg över relevanta produkt-/varumärkes- och UI-ändringar (ej full git-h
 - **ADM-009:** Produktfält **Antal** (`stockQuantity`) i adminlista/formulär; exkluderas från publikt produkt-API.
 - **ADM-010:** E2E städar bort `E2E `/`e2e-`-testdata (Ta bort i test + Playwright global teardown).
 - **ADM-008:** Bildval via bibliotek under `/images` + uppladdning (JPEG/PNG/WebP/GIF) till `public/images/uploads/`.
-- **ADM-004:** kvar `blocked` tills innehålls-scope bestäms (Nyheter bollad).
+- **ADM-004:** Nyheter – admin-CRUD, `/nyheter`, meny + startsidans flöde (3 senaste).
 
 ### Epic A – avslutande poster
 

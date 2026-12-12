@@ -140,7 +140,27 @@ async function main() {
     console.log("ADMIN_EMAIL/ADMIN_PASSWORD saknas – hoppar över admin-seed.");
   }
 
-  console.log("Seed klar: kategorier, tillfällen, 3 abayas, färgvarianter och ev. admin.");
+  await prisma.newsPost.upsert({
+    where: { slug: "valkommen-till-nordic-muslim" },
+    create: {
+      title: "Välkommen till Nordic Muslim",
+      slug: "valkommen-till-nordic-muslim",
+      excerpt: "Butiken tar form – baati, dirac och mer för vardag och fest.",
+      body: "Vi bygger upp sortimentet steg för steg. Här delar vi nyheter om nya plagg, öppettider och tips.\n\nTack för att du tittar förbi.",
+      imageUrl: "/images/nm3.png",
+      published: true,
+      publishedAt: new Date(),
+    },
+    update: {
+      title: "Välkommen till Nordic Muslim",
+      excerpt: "Butiken tar form – baati, dirac och mer för vardag och fest.",
+      body: "Vi bygger upp sortimentet steg för steg. Här delar vi nyheter om nya plagg, öppettider och tips.\n\nTack för att du tittar förbi.",
+      imageUrl: "/images/nm3.png",
+      published: true,
+    },
+  });
+
+  console.log("Seed klar: kategorier, tillfällen, 3 abayas, färgvarianter, nyhet och ev. admin.");
 }
 
 main()
