@@ -21,6 +21,7 @@ Flöde per uppgift:
 - TDD för implementation: tester skrivs före produktionskod.
 - Unit/API först: börja med Vitest för logik och API-beteende.
 - BDD för E2E: Playwright-scenarier skrivs i användarnära språk.
+- E2E som skriver till DB ska använda tydligt `E2E `/`e2e-`-prefix, ta bort i testet när det går, och förlita sig på Playwright `globalTeardown` för rester.
 - Definition of Done: inga features är klara innan relevanta unit/API/E2E är gröna.
 
 ## Samarbetsmodell: du styr, AI exekverar

@@ -2,6 +2,8 @@ import { test, expect } from "@playwright/test";
 
 /**
  * BDD: Admin-yta – inloggning, layout och produkthantering.
+ * Testdata med E2E-/e2e-prefix städas i respektive test (Ta bort) och
+ * via Playwright globalTeardown om något blir kvar.
  */
 
 const adminEmail = process.env.ADMIN_EMAIL ?? "admin@nordicmuslim.local";
@@ -16,6 +18,7 @@ async function loginAsAdmin(page: import("@playwright/test").Page) {
 }
 
 test.describe("Admin – skyddad yta", () => {
+
   test("Butiken visar ingen publik Admin-länk", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator('a[href="/admin"], a[href^="/admin/"]')).toHaveCount(0);
@@ -130,5 +133,23 @@ test.describe("Admin – skyddad yta", () => {
     await page.getByRole("button", { name: "Skapa tillfälle" }).click();
     await expect(page).toHaveURL(/\/admin\/tillfallen$/);
     await expect(page.getByRole("link", { name: occasionName })).toBeVisible();
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: occasionName })
+      .getByRole("button", { name: "Ta bort" })
+      .click();
+    await expect(page.getByRole("link", { name: occasionName })).toHaveCount(0);
+
+    await page.goto("/admin/kategorier");
+    await expect(page.getByRole("heading", { name: "Kategorier" })).toBeVisible();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page
+      .getByRole("listitem")
+      .filter({ hasText: categoryName })
+      .getByRole("button", { name: "Ta bort" })
+      .click();
+    await expect(page.getByRole("link", { name: categoryName })).toHaveCount(0);
   });
 });

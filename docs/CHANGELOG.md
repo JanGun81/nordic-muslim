@@ -12,6 +12,7 @@ Kort logg över relevanta produkt-/varumärkes- och UI-ändringar (ej full git-h
 - **Admin UX:** produkt-slug fylls automatiskt från namnet; slug-fältet är dolt (förhandsvisning av webbadress).
 - **Admin katalog:** CRUD för kategorier och tillfällen; nav + översiktslänkar; tillfällen som kryssrutor på produktformulär.
 - **ADM-009:** Produktfält **Antal** (`stockQuantity`) i adminlista/formulär; exkluderas från publikt produkt-API.
+- **ADM-010:** E2E städar bort `E2E `/`e2e-`-testdata (Ta bort i test + Playwright global teardown).
 - **ADM-004:** kvar `blocked` tills innehålls-scope bestäms.
 
 ### Epic A – avslutande poster
