@@ -9,6 +9,7 @@ Kort logg över relevanta produkt-/varumärkes- och UI-ändringar (ej full git-h
 - **ADM-001:** Auth.js Credentials + JWT, `User` med roll `ADMIN`, seed via `ADMIN_*`, skydd av `/admin` och `/api/admin`.
 - **ADM-002:** `/admin` layout/navigation och `/admin/login`. Ingen publik Admin-knapp; endast dold URL. `robots.txt` och `noindex` på admin.
 - **ADM-003:** Produkt-CRUD via admin-API och formulär under `/admin/produkter`.
+- **Admin UX:** produkt-slug fylls automatiskt från namnet; slug-fältet är dolt (förhandsvisning av webbadress).
 - **ADM-004:** kvar `blocked` tills innehålls-scope bestäms.
 
 ### Epic A – avslutande poster

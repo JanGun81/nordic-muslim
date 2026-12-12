@@ -2,35 +2,23 @@
 
 /**
  * Formulär för skapa/redigera produkt i admin.
+ * Slug fylls automatiskt från produktnamnet – visas bara som förhandsvisning.
  */
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ProductCategoryDto, ProductDto } from "@/lib/api-contract/types";
+import { slugFromName } from "@/lib/slug";
 
 type Props = {
   categories: ProductCategoryDto[];
   product?: ProductDto;
 };
 
-function slugFromName(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/å/g, "a")
-    .replace(/ä/g, "a")
-    .replace(/ö/g, "o")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 export function AdminProductForm({ categories, product }: Props) {
   const router = useRouter();
   const isEdit = Boolean(product);
   const [name, setName] = useState(product?.name ?? "");
-  const [slug, setSlug] = useState(product?.slug ?? "");
-  const [slugTouched, setSlugTouched] = useState(isEdit);
   const [description, setDescription] = useState(product?.description ?? "");
   const [priceSek, setPriceSek] = useState(
     product ? String((product.priceCents / 100).toFixed(0)) : "",
@@ -42,15 +30,24 @@ export function AdminProductForm({ categories, product }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const slug = slugFromName(name);
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const generatedSlug = slugFromName(name);
+    if (!generatedSlug) {
+      setError("Namnet måste ge en giltig webbadress (minst en bokstav eller siffra).");
+      return;
+    }
+
     setSaving(true);
 
     const priceCents = Math.round(Number(priceSek) * 100);
     const payload = {
       name: name.trim(),
-      slug: slug.trim(),
+      slug: generatedSlug,
       description: description.trim() || null,
       priceCents,
       imageUrl: imageUrl.trim() || null,
@@ -98,29 +95,17 @@ export function AdminProductForm({ categories, product }: Props) {
         <input
           required
           value={name}
-          onChange={(e) => {
-            const next = e.target.value;
-            setName(next);
-            if (!slugTouched) {
-              setSlug(slugFromName(next));
-            }
-          }}
+          onChange={(e) => setName(e.target.value)}
           className="mt-1 w-full rounded border border-warm-300 bg-white px-3 py-2"
         />
       </label>
 
-      <label className="block text-sm">
-        <span>Slug</span>
-        <input
-          required
-          value={slug}
-          onChange={(e) => {
-            setSlugTouched(true);
-            setSlug(e.target.value);
-          }}
-          className="mt-1 w-full rounded border border-warm-300 bg-white px-3 py-2"
-        />
-      </label>
+      {slug ? (
+        <p className="text-xs text-ink-muted" data-testid="auto-slug-preview">
+          Webbadress blir{" "}
+          <span className="font-medium text-ink">/produkter/{slug}</span>
+        </p>
+      ) : null}
 
       <label className="block text-sm">
         <span>Beskrivning</span>

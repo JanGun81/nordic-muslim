@@ -69,23 +69,29 @@ test.describe("Admin – skyddad yta", () => {
   });
 
   test("Admin kan skapa, redigera och ta bort en produkt", async ({ page }) => {
-    const slug = `e2e-admin-${Date.now()}`;
-    const createdName = "E2E Adminprodukt";
-    const editedName = "E2E Adminprodukt redigerad";
+    const stamp = Date.now();
+    const createdName = `E2E Adminprodukt ${stamp}`;
+    const editedName = `E2E Adminprodukt redigerad ${stamp}`;
+    const expectedSlug = `e2e-adminprodukt-${stamp}`;
 
     await loginAsAdmin(page);
     await page.goto("/admin/produkter/ny");
     await page.getByRole("textbox", { name: "Namn" }).fill(createdName);
-    await page.getByRole("textbox", { name: "Slug", exact: true }).fill(slug);
+    await expect(page.getByTestId("auto-slug-preview")).toContainText(`/produkter/${expectedSlug}`);
+    await expect(page.getByRole("textbox", { name: "Slug", exact: true })).toHaveCount(0);
     await page.getByRole("spinbutton", { name: "Pris (SEK)" }).fill("450");
     await page.getByRole("button", { name: "Skapa produkt" }).click();
 
     await expect(page).toHaveURL(/\/admin\/produkter$/);
     await expect(page.getByRole("link", { name: createdName })).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: createdName })).toContainText(expectedSlug);
 
     await page.getByRole("listitem").filter({ hasText: createdName }).getByRole("link", { name: "Redigera" }).click();
     await expect(page.getByRole("heading", { name: "Redigera produkt" })).toBeVisible();
     await page.getByRole("textbox", { name: "Namn" }).fill(editedName);
+    await expect(page.getByTestId("auto-slug-preview")).toContainText(
+      `/produkter/e2e-adminprodukt-redigerad-${stamp}`,
+    );
     await page.getByRole("button", { name: "Spara ändringar" }).click();
     await expect(page).toHaveURL(/\/admin\/produkter$/);
     await expect(page.getByRole("link", { name: editedName })).toBeVisible();
