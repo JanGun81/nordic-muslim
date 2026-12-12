@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AdminImageField } from "@/components/AdminImageField";
 import { slugFromName } from "@/lib/slug";
 
 type OccasionFormValue = {
@@ -91,15 +92,7 @@ export function AdminOccasionForm({ occasion }: { occasion?: OccasionFormValue }
           className="mt-1 w-full rounded border border-warm-300 bg-white px-3 py-2"
         />
       </label>
-      <label className="block text-sm">
-        <span>Bild-URL</span>
-        <input
-          value={imageUrl}
-          onChange={(e) => setImageUrl(e.target.value)}
-          className="mt-1 w-full rounded border border-warm-300 bg-white px-3 py-2"
-          placeholder="/images/..."
-        />
-      </label>
+      <AdminImageField value={imageUrl} onChange={setImageUrl} label="Bild" />
       <div className="flex gap-3 pt-2">
         <button type="submit" disabled={saving} className="nm-btn rounded px-4 py-2 text-sm disabled:opacity-60">
           {saving ? "Sparar…" : isEdit ? "Spara ändringar" : "Skapa tillfälle"}

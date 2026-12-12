@@ -8,6 +8,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { AdminProductDto, OccasionDto, ProductCategoryDto } from "@/lib/api-contract/types";
+import { AdminImageField } from "@/components/AdminImageField";
 import { slugFromName } from "@/lib/slug";
 
 type Props = {
@@ -158,15 +159,7 @@ export function AdminProductForm({ categories, occasionsCatalog, product }: Prop
         <span className="mt-1 block text-xs text-ink-muted">Syns bara i admin, inte i butiken.</span>
       </label>
 
-      <label className="block text-sm">
-        <span>Bild-URL</span>
-        <input
-          value={imageUrl}
-          onChange={(e) => setImageUrl(e.target.value)}
-          className="mt-1 w-full rounded border border-warm-300 bg-white px-3 py-2"
-          placeholder="/images/..."
-        />
-      </label>
+      <AdminImageField value={imageUrl} onChange={setImageUrl} label="Bild" />
 
       <label className="block text-sm">
         <span>Kategori</span>
