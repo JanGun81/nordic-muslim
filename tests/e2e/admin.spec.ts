@@ -44,12 +44,17 @@ test.describe("Admin – skyddad yta", () => {
     await expect(page.getByRole("button", { name: "Logga in" })).toBeVisible();
   });
 
-  test("Admin kan logga in och se navigation till produkter", async ({ page }) => {
+  test("Admin kan logga in och se navigation till produkter, kategorier och tillfällen", async ({ page }) => {
     await loginAsAdmin(page);
     await expect(page.getByRole("navigation", { name: "Admin" })).toBeVisible();
-    await expect(
-      page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: "Produkter", exact: true }),
-    ).toBeVisible();
+    const nav = page.getByRole("navigation", { name: "Admin" });
+    await expect(nav.getByRole("link", { name: "Produkter", exact: true })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Kategorier", exact: true })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Tillfällen", exact: true })).toBeVisible();
+
+    await expect(page.getByRole("link", { name: "Hantera produkter" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Hantera kategorier" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Hantera tillfällen" })).toBeVisible();
   });
 
   test("Inloggad admin kan öppna produktlistan och ny-produkt-formulär", async ({ page }) => {
@@ -99,5 +104,29 @@ test.describe("Admin – skyddad yta", () => {
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("listitem").filter({ hasText: editedName }).getByRole("button", { name: "Ta bort" }).click();
     await expect(page.getByRole("link", { name: editedName })).toHaveCount(0);
+  });
+
+  test("Admin kan skapa kategori och tillfälle via översikten", async ({ page }) => {
+    const stamp = Date.now();
+    const categoryName = `E2E Kategori ${stamp}`;
+    const occasionName = `E2E Tillfalle ${stamp}`;
+
+    await loginAsAdmin(page);
+    await page.getByRole("link", { name: "Hantera kategorier" }).click();
+    await expect(page.getByRole("heading", { name: "Kategorier" })).toBeVisible();
+    await page.getByRole("link", { name: "Ny kategori" }).click();
+    await page.getByRole("textbox", { name: "Namn" }).fill(categoryName);
+    await page.getByRole("button", { name: "Skapa kategori" }).click();
+    await expect(page).toHaveURL(/\/admin\/kategorier$/);
+    await expect(page.getByRole("link", { name: categoryName })).toBeVisible();
+
+    await page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: "Översikt" }).click();
+    await page.getByRole("link", { name: "Hantera tillfällen" }).click();
+    await expect(page.getByRole("heading", { name: "Tillfällen" })).toBeVisible();
+    await page.getByRole("link", { name: "Nytt tillfälle" }).click();
+    await page.getByRole("textbox", { name: "Namn" }).fill(occasionName);
+    await page.getByRole("button", { name: "Skapa tillfälle" }).click();
+    await expect(page).toHaveURL(/\/admin\/tillfallen$/);
+    await expect(page.getByRole("link", { name: occasionName })).toBeVisible();
   });
 });

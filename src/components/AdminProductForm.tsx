@@ -7,15 +7,16 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { ProductCategoryDto, ProductDto } from "@/lib/api-contract/types";
+import type { OccasionDto, ProductCategoryDto, ProductDto } from "@/lib/api-contract/types";
 import { slugFromName } from "@/lib/slug";
 
 type Props = {
   categories: ProductCategoryDto[];
+  occasionsCatalog: OccasionDto[];
   product?: ProductDto;
 };
 
-export function AdminProductForm({ categories, product }: Props) {
+export function AdminProductForm({ categories, occasionsCatalog, product }: Props) {
   const router = useRouter();
   const isEdit = Boolean(product);
   const [name, setName] = useState(product?.name ?? "");
@@ -26,11 +27,19 @@ export function AdminProductForm({ categories, product }: Props) {
   const [imageUrl, setImageUrl] = useState(product?.imageUrl ?? "");
   const [categoryId, setCategoryId] = useState(product?.categoryId ?? categories[0]?.id ?? "");
   const [inStock, setInStock] = useState(product?.inStock ?? true);
-  const [occasions, setOccasions] = useState((product?.occasions ?? []).join(", "));
+  const [selectedOccasions, setSelectedOccasions] = useState<string[]>(product?.occasions ?? []);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const slug = slugFromName(name);
+
+  function toggleOccasion(occasionSlug: string) {
+    setSelectedOccasions((prev) =>
+      prev.includes(occasionSlug)
+        ? prev.filter((s) => s !== occasionSlug)
+        : [...prev, occasionSlug],
+    );
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -53,10 +62,7 @@ export function AdminProductForm({ categories, product }: Props) {
       imageUrl: imageUrl.trim() || null,
       categoryId,
       inStock,
-      occasions: occasions
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
+      occasions: selectedOccasions,
     };
 
     try {
@@ -156,15 +162,33 @@ export function AdminProductForm({ categories, product }: Props) {
         </select>
       </label>
 
-      <label className="block text-sm">
-        <span>Tillfällen (kommaseparerade sluggar)</span>
-        <input
-          value={occasions}
-          onChange={(e) => setOccasions(e.target.value)}
-          className="mt-1 w-full rounded border border-warm-300 bg-white px-3 py-2"
-          placeholder="vardag, festligt"
-        />
-      </label>
+      <fieldset className="block text-sm">
+        <legend className="text-ink">Tillfällen</legend>
+        {occasionsCatalog.length === 0 ? (
+          <p className="mt-2 text-xs text-ink-muted">
+            Inga tillfällen ännu. Lägg till under{" "}
+            <a href="/admin/tillfallen" className="underline">
+              Tillfällen
+            </a>
+            .
+          </p>
+        ) : (
+          <ul className="mt-2 space-y-2">
+            {occasionsCatalog.map((o) => (
+              <li key={o.id}>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={selectedOccasions.includes(o.slug)}
+                    onChange={() => toggleOccasion(o.slug)}
+                  />
+                  <span>{o.name}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        )}
+      </fieldset>
 
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />

@@ -4,7 +4,7 @@
 
 import { notFound } from "next/navigation";
 import { AdminProductForm } from "@/components/AdminProductForm";
-import { categoryService, productService } from "@/lib/core/services";
+import { categoryService, occasionService, productService } from "@/lib/core/services";
 import { toProductDto } from "@/lib/product-dto";
 
 export default async function AdminEditProductPage({
@@ -13,9 +13,10 @@ export default async function AdminEditProductPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [product, categories] = await Promise.all([
+  const [product, categories, occasions] = await Promise.all([
     productService.getProductById(id),
     categoryService.getAllCategories(),
+    occasionService.getAllOccasions(),
   ]);
 
   if (!product) {
@@ -27,7 +28,16 @@ export default async function AdminEditProductPage({
       <h1 className="text-2xl font-semibold text-ink">Redigera produkt</h1>
       <p className="mt-1 text-sm text-ink-muted">{product.name}</p>
       <div className="mt-6">
-        <AdminProductForm categories={categories} product={toProductDto(product)} />
+        <AdminProductForm
+          categories={categories}
+          occasionsCatalog={occasions.map((o) => ({
+            id: o.id,
+            name: o.name,
+            slug: o.slug,
+            imageUrl: o.imageUrl,
+          }))}
+          product={toProductDto(product)}
+        />
       </div>
     </div>
   );

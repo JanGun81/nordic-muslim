@@ -3,10 +3,13 @@
  */
 
 import { AdminProductForm } from "@/components/AdminProductForm";
-import { categoryService } from "@/lib/core/services";
+import { categoryService, occasionService } from "@/lib/core/services";
 
 export default async function AdminNewProductPage() {
-  const categories = await categoryService.getAllCategories();
+  const [categories, occasions] = await Promise.all([
+    categoryService.getAllCategories(),
+    occasionService.getAllOccasions(),
+  ]);
 
   return (
     <div>
@@ -15,10 +18,22 @@ export default async function AdminNewProductPage() {
       <div className="mt-6">
         {categories.length === 0 ? (
           <p className="text-sm text-ink-muted">
-            Inga kategorier i databasen. Kör seed innan du skapar produkter.
+            Inga kategorier i databasen. Skapa en under{" "}
+            <a href="/admin/kategorier" className="underline">
+              Kategorier
+            </a>{" "}
+            först.
           </p>
         ) : (
-          <AdminProductForm categories={categories} />
+          <AdminProductForm
+            categories={categories}
+            occasionsCatalog={occasions.map((o) => ({
+              id: o.id,
+              name: o.name,
+              slug: o.slug,
+              imageUrl: o.imageUrl,
+            }))}
+          />
         )}
       </div>
     </div>
