@@ -40,8 +40,15 @@ export default async function NewsDetailPage({
             <p className="mt-3 text-lg leading-relaxed text-ink-muted">{post.excerpt}</p>
           ) : null}
           {post.imageUrl ? (
-            <div className="relative mt-6 aspect-[16/10] w-full overflow-hidden rounded-2xl bg-warm-50">
-              <Image src={post.imageUrl} alt="" fill className="object-cover" unoptimized />
+            <div className="mt-6 max-w-sm overflow-hidden rounded-2xl bg-warm-50">
+              <Image
+                src={post.imageUrl}
+                alt=""
+                width={640}
+                height={480}
+                className="h-auto w-full object-contain"
+                unoptimized
+              />
             </div>
           ) : null}
           <div className="mt-6 whitespace-pre-wrap text-base leading-relaxed text-ink">{post.body}</div>
