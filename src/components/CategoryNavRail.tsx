@@ -90,6 +90,14 @@ export function CategoryNavRail() {
               Beställ steg för steg
             </Link>
           </li>
+          <li>
+            <Link
+              href="/nyheter"
+              className={linkClass(pathname === "/nyheter" || pathname.startsWith("/nyheter/"))}
+            >
+              Nyheter
+            </Link>
+          </li>
         </ul>
       </nav>
     </aside>

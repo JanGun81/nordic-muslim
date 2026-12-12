@@ -1,13 +1,26 @@
 /**
  * Startsida – samma guld/espresso-utseende som den statiska showroom-sidan,
- * med två vägar in i butiken.
+ * med två vägar in i butiken och senaste nyheter.
  */
 
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { newsService } from "@/lib/core/services";
 
-export default function HomePage() {
+function formatDate(value: Date | null) {
+  if (!value) return "";
+  return new Intl.DateTimeFormat("sv-SE", { dateStyle: "medium" }).format(value);
+}
+
+export default async function HomePage() {
+  let latestNews: Awaited<ReturnType<typeof newsService.getPublishedNews>> = [];
+  try {
+    latestNews = await newsService.getPublishedNews(3);
+  } catch {
+    latestNews = [];
+  }
+
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader variant="home" />
@@ -65,6 +78,34 @@ export default function HomePage() {
             </div>
           </Link>
         </div>
+
+        <section className="mt-12 border-t border-warm-200 pt-8" aria-labelledby="home-news-heading">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <h3 id="home-news-heading" className="text-lg font-semibold text-earth-dark">
+              Nyheter
+            </h3>
+            <Link href="/nyheter" className="text-sm font-medium text-earth hover:underline">
+              Alla nyheter →
+            </Link>
+          </div>
+          {latestNews.length === 0 ? (
+            <p className="text-sm text-ink-muted">Inga nyheter publicerade ännu.</p>
+          ) : (
+            <ul className="space-y-4">
+              {latestNews.map((post) => (
+                <li key={post.id}>
+                  <Link href={`/nyheter/${post.slug}`} className="group block">
+                    <p className="text-xs text-ink-muted">{formatDate(post.publishedAt)}</p>
+                    <p className="font-medium text-ink group-hover:underline">{post.title}</p>
+                    {post.excerpt ? (
+                      <p className="mt-0.5 text-sm text-ink-muted line-clamp-2">{post.excerpt}</p>
+                    ) : null}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         <section className="mt-12 border-t border-warm-200 pt-8">
           <h3 className="mb-3 text-lg font-semibold text-earth-dark">Populära kategorier</h3>

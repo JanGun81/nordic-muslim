@@ -20,6 +20,11 @@ const links = [
     title: "Hantera tillfällen",
     description: "Val i beställningswizarden.",
   },
+  {
+    href: "/admin/nyheter",
+    title: "Hantera nyheter",
+    description: "Inlägg till startsida och /nyheter.",
+  },
 ] as const;
 
 export default function AdminHomePage() {
@@ -27,8 +32,8 @@ export default function AdminHomePage() {
     <div>
       <h1 className="text-2xl font-semibold text-ink">Översikt</h1>
       <p className="mt-2 max-w-xl text-sm text-ink-muted">
-        Här administrerar du Nordic Muslim – sortiment, kategorier och tillfällen utan att röra
-        koden.
+        Här administrerar du Nordic Muslim – sortiment, kategorier, tillfällen och nyheter utan att
+        röra koden.
       </p>
       <ul className="mt-8 space-y-4">
         {links.map((link) => (

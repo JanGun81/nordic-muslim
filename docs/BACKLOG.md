@@ -26,14 +26,14 @@ Mål: komplett kundresa i webbappen – produkter, varukorg, beställning, betal
 
 Mål: skyddad yta där du kan sköta sortiment och ev. inlägg utan att röra kod. **Startas efter Epic A:s kärna** (orderflöde m.m. enligt din prioritering). Omfattning och uppdelning i mindre stories refinas löpande.
 
-**Epic B status (2026-12-12):** ADM-001–003, 005–010 `done` (PR #8 + ADM-008). ADM-004 blocked (Nyheter – scope bollad, ej startad).
+**Epic B status (2026-12-13):** ADM-001–010 `done`. Epic B admin + nyheter är klar.
 
 | ID | Prioritet | Typ | Beskrivning | Tester först | Status |
 |----|-----------|-----|-------------|--------------|--------|
 | ADM-001 | P2 | Auth | **Inloggning/session för admin:** Auth.js (NextAuth v5) Credentials + JWT. `User`/`UserRole` i Prisma, `AdminAuthService`, middleware skyddar `/admin` och `/api/admin`. Seed via `ADMIN_EMAIL`/`ADMIN_PASSWORD`. | Unit + E2E | done |
 | ADM-002 | P2 | Admin UI | **`/admin`-layout och navigation:** översikt, Produkter, Kategorier, Tillfällen, Logga ut, Till butiken. Login på `/admin/login`. Butikens kategorirail döljs. **Ingen publik Admin-länk** – ytan nås via bokmärkt `/admin`. `robots.txt` + `noindex`. | E2E | done |
 | ADM-003 | P2 | CRUD | **Produkt-CRUD:** `create`/`update`/`delete` via repository+service, `POST/PATCH/DELETE /api/admin/products`, formulär under `/admin/produkter`. Tillfällen som kryssrutor från katalog. | API + Unit + E2E | done |
-| ADM-004 | P3 | Innehåll | Ev. blogg/inlägg eller sidtexter – **scope bestäms senare** (ingen implementation förrän scope finns) | TBD | blocked |
+| ADM-004 | P2 | Innehåll | **Nyheter:** `NewsPost` CRUD i admin (`/admin/nyheter`), publik `/nyheter` + detalj, meny-länk, 3 senaste på startsida. Titel/slug/ingress/brödtext/bild/publicerad. | Unit + E2E | done |
 | ADM-005 | P2 | Admin UX | **Automatisk slug:** produkt-/kategori-/tillfälle-namn genererar slug (`slugFromName`); slug-fält dolt; förhandsvisning av webbadress. | Unit + E2E | done |
 | ADM-006 | P2 | CRUD | **Kategori-CRUD:** admin-API `/api/admin/categories`, sidor `/admin/kategorier`, översiktslänk “Hantera kategorier”. | API + Unit + E2E | done |
 | ADM-007 | P2 | CRUD | **Tillfälle-CRUD:** admin-API `/api/admin/occasions`, sidor `/admin/tillfallen`, översiktslänk “Hantera tillfällen”. | API + Unit + E2E | done |

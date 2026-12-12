@@ -43,6 +43,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <Link href="/admin/tillfallen" className="text-[#f5f0e8]/95 hover:text-white">
                 Tillfällen
               </Link>
+              <Link href="/admin/nyheter" className="text-[#f5f0e8]/95 hover:text-white">
+                Nyheter
+              </Link>
               <Link href="/" className="text-[#d4c8b0] hover:text-white">
                 Till butiken
               </Link>

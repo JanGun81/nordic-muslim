@@ -54,10 +54,12 @@ test.describe("Admin – skyddad yta", () => {
     await expect(nav.getByRole("link", { name: "Produkter", exact: true })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Kategorier", exact: true })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Tillfällen", exact: true })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Nyheter", exact: true })).toBeVisible();
 
     await expect(page.getByRole("link", { name: "Hantera produkter" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Hantera kategorier" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Hantera tillfällen" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Hantera nyheter" })).toBeVisible();
   });
 
   test("Inloggad admin kan öppna produktlistan och ny-produkt-formulär", async ({ page }) => {
