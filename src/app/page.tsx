@@ -79,27 +79,6 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <section className="mt-12 border-t border-warm-200 pt-8">
-          <h3 className="mb-3 text-lg font-semibold text-earth-dark">Populära kategorier</h3>
-          <div className="flex flex-wrap gap-2">
-            {[
-              { name: "Baati", slug: "baatis" },
-              { name: "Dirac", slug: "dirac" },
-              { name: "Macwiis", slug: "macwiis" },
-              { name: "Khamis", slug: "khamis" },
-              { name: "Klänningar", slug: "klanningar" },
-            ].map(({ name, slug }) => (
-              <Link
-                key={slug}
-                href={`/produkter?kategori=${slug}`}
-                className="rounded-full border border-warm-300 bg-warm-50 px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-earth hover:text-earth-dark"
-              >
-                {name}
-              </Link>
-            ))}
-          </div>
-        </section>
-
         <section className="mt-12 border-t border-warm-200 pt-8" aria-labelledby="home-news-heading">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
             <h3 id="home-news-heading" className="text-lg font-semibold text-earth-dark">
@@ -126,6 +105,27 @@ export default async function HomePage() {
               ))}
             </ul>
           )}
+        </section>
+
+        <section className="mt-12 border-t border-warm-200 pt-8">
+          <h3 className="mb-3 text-lg font-semibold text-earth-dark">Populära kategorier</h3>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { name: "Baati", slug: "baatis" },
+              { name: "Dirac", slug: "dirac" },
+              { name: "Macwiis", slug: "macwiis" },
+              { name: "Khamis", slug: "khamis" },
+              { name: "Klänningar", slug: "klanningar" },
+            ].map(({ name, slug }) => (
+              <Link
+                key={slug}
+                href={`/produkter?kategori=${slug}`}
+                className="rounded-full border border-warm-300 bg-warm-50 px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-earth hover:text-earth-dark"
+              >
+                {name}
+              </Link>
+            ))}
+          </div>
         </section>
       </main>
 
