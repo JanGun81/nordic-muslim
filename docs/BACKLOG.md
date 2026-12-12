@@ -80,8 +80,12 @@ Fokus efter P1-orderflödet: produktvyer **och** beställningswizarden på `/bes
 |----|-----------|-----|-------------|--------------|--------|
 | EA-009 | P3 | PWA | **`public/icon-192.png` och `public/icon-512.png`** (espresso/guld “NM”-ikon, maskable-säker zon). Genereras med `node scripts/generate-pwa-icons.mjs`. Refereras från `manifest.json`. | N/A | done |
 | EA-010 | P2 | Payments | PayPal Checkout och Swish Handel i kassan. Order stannar `PENDING` tills capture/callback sätter `PAID`. Kräver `PAYPAL_*` respektive Swish-nummer, certifikat och `APP_URL` på https. | Unit | done |
-| EA-011 | P3 | Auth | **Förstudie inloggning/orderhistorik** – se `docs/AUTH-FORSTUDIE.md`. Rekommenderar Auth.js + magic link, `User`↔`Order`, gästkassa kvar; implementation i senare AUTH-stories (Unit + E2E där). | N/A (förstudie) | done |
+| EA-011 | P3 | Auth | **Förstudie inloggning/orderhistorik** – se `docs/AUTH-FORSTUDIE.md` (klar). **Beslut 2026-12-13:** kundkonto / kundinloggning byggs **inte** (ev. aldrig) – gästkassa + ordermail räcker; undvik kontoansvar vid intrång. Admin-auth (ADM-001) påverkas inte. | N/A (förstudie) | done |
 | EA-019 | P3 | Mail | **Lokal testmail (steg före skarp mailserver).** Mailpit via `docker compose`: SMTP på port 1025, webbinkorg på http://localhost:8025. Butiken pekar dit med `SMTP_HOST`, `SMTP_PORT` och `MAIL_FROM`. Bekräftelsen syns i inkorgen och lämnar inte maskinen. Utan de variablerna sparas texten i `mail-outbox/`. | Manuell | done |
+
+## Medvetna icke-mål
+
+- **Kundkonto / orderhistorik-inloggning:** nej tills vidare (kanske aldrig). Kassan förblir gästflöde. Motivering: minska yta för kontokapning och ansvar om kundkonton komprometteras. Admin-inloggning (Epic B) är separat och behålls.
 
 ## Epic C – Skarp drift
 
