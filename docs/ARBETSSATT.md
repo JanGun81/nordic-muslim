@@ -8,12 +8,13 @@ Projektet drivs iterativt med en levande backlogg i `docs/BACKLOG.md`.
 
 Flöde per uppgift:
 
-1. Välj en backloggpost för iterationen.
+1. Välj en backloggpost för iterationen (eller skapa/uppdatera en i `docs/BACKLOG.md` om featuren är ny).
 2. Skriv tester först (TDD/BDD).
 3. Implementera minsta möjliga kod för att få tester gröna.
 4. Refaktorera utan att ändra beteende.
 5. Kör relevanta testsviter.
-6. Commit, push och PR.
+6. Uppdatera `docs/BACKLOG.md` (och CHANGELOG vid behov) så nya features alltid syns där – även om de inte fanns i backloggen från början.
+7. Commit, push och PR.
 
 ## Teststrategi: TDD + BDD
 
