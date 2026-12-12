@@ -15,6 +15,7 @@ const product: ProductWithCategory = {
   imageUrl: null,
   categoryId: "cat-1",
   inStock: true,
+  stockQuantity: 4,
   occasions: [],
   createdAt: new Date("2025-01-01"),
   updatedAt: new Date("2025-01-01"),
@@ -77,6 +78,9 @@ describe("CheckoutService", () => {
       findById: vi.fn(async () => product),
       findBySlug: vi.fn(),
       findByCategoryId: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
     };
     const gateway: PaymentGateway = {
       createPayPalOrder: vi.fn(),
@@ -116,6 +120,9 @@ describe("CheckoutService", () => {
       findById: vi.fn(async () => product),
       findBySlug: vi.fn(),
       findByCategoryId: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
     };
     const gateway: PaymentGateway = {
       createPayPalOrder: vi.fn(),
@@ -145,6 +152,9 @@ describe("CheckoutService", () => {
       findById: vi.fn(async () => product),
       findBySlug: vi.fn(),
       findByCategoryId: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
     };
     const gateway: PaymentGateway = {
       createPayPalOrder: vi.fn(async () => ({
@@ -176,6 +186,9 @@ describe("CheckoutService", () => {
       findById: vi.fn(async () => product),
       findBySlug: vi.fn(),
       findByCategoryId: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
     };
     const gateway: PaymentGateway = {
       createPayPalOrder: vi.fn(async () => {
@@ -208,6 +221,9 @@ describe("CheckoutService", () => {
       findById: vi.fn(),
       findBySlug: vi.fn(),
       findByCategoryId: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
     };
     const gateway: PaymentGateway = {
       createPayPalOrder: vi.fn(),
@@ -238,6 +254,9 @@ describe("CheckoutService", () => {
       findById: vi.fn(),
       findBySlug: vi.fn(),
       findByCategoryId: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
     };
     const gateway: PaymentGateway = {
       createPayPalOrder: vi.fn(),

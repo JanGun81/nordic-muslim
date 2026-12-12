@@ -30,6 +30,7 @@ describe("GET /api/products/[slug]", () => {
       imageUrl: null,
       categoryId: "cat-1",
       inStock: true,
+      stockQuantity: 9,
       occasions: [],
       createdAt: new Date("2026-01-01T00:00:00.000Z"),
       updatedAt: new Date("2026-01-01T00:00:00.000Z"),
@@ -53,10 +54,11 @@ describe("GET /api/products/[slug]", () => {
     const res = await GET(new Request("http://localhost/api/products/test-dirac"), makeContext("test-dirac"));
     expect(res.status).toBe(200);
     const json = (await res.json()) as {
-      product: { slug: string; variants: { imageUrl: string | null }[] };
+      product: { slug: string; variants: { imageUrl: string | null }[]; stockQuantity?: number };
     };
     expect(json.product.slug).toBe("test-dirac");
     expect(json.product.variants[0]?.imageUrl).toBe("/images/abaya_green.jpg");
+    expect(json.product).not.toHaveProperty("stockQuantity");
   });
 
   it("returnerar demo-produkt när databasen är tom men slug matchar demo", async () => {

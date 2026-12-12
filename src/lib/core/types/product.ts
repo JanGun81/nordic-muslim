@@ -12,6 +12,8 @@ export interface Product {
   imageUrl: string | null;
   categoryId: string;
   inStock: boolean;
+  /** Lagerantal – admin only i API-svar. */
+  stockQuantity: number;
   occasions: string[];
   createdAt: Date;
   updatedAt: Date;

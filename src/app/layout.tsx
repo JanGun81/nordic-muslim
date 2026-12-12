@@ -34,8 +34,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="sv">
-      <body className="min-h-screen lg:pl-56">
-        <CartProvider>{children}</CartProvider>
+      <body className="min-h-screen">
+        <CartProvider>
+          <div className="storefront-shell min-h-screen lg:pl-56">{children}</div>
+        </CartProvider>
         <Suspense fallback={null}>
           <CategoryNavRail />
         </Suspense>

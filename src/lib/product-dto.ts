@@ -1,4 +1,4 @@
-import type { ProductDto, ProductVariantDto } from "@/lib/api-contract/types";
+import type { AdminProductDto, ProductDto, ProductVariantDto } from "@/lib/api-contract/types";
 import type { ProductVariant, ProductWithCategory } from "@/lib/core/types/product";
 
 function toVariantDto(v: ProductVariant): ProductVariantDto {
@@ -15,6 +15,7 @@ function toVariantDto(v: ProductVariant): ProductVariantDto {
   };
 }
 
+/** Publik produkt-DTO – utan lagerantal. */
 export function toProductDto(p: ProductWithCategory): ProductDto {
   return {
     id: p.id,
@@ -30,5 +31,13 @@ export function toProductDto(p: ProductWithCategory): ProductDto {
     updatedAt: p.updatedAt.toISOString(),
     variants: p.variants.map(toVariantDto),
     occasions: p.occasions ?? [],
+  };
+}
+
+/** Admin-produkt-DTO – inkluderar lagerantal (Antal). */
+export function toAdminProductDto(p: ProductWithCategory): AdminProductDto {
+  return {
+    ...toProductDto(p),
+    stockQuantity: p.stockQuantity,
   };
 }

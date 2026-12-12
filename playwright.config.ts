@@ -11,6 +11,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
   reporter: "html",
+  globalTeardown: "./tests/e2e/global-teardown.ts",
   use: {
     baseURL: e2eOrigin,
     trace: "on-first-retry",

@@ -38,6 +38,19 @@ export interface ProductDto {
   occasions?: string[];
 }
 
+/** Admin-produkt – inkluderar lagerantal som aldrig exponeras publikt. */
+export interface AdminProductDto extends ProductDto {
+  stockQuantity: number;
+}
+
+export interface AdminProductResponse {
+  product: AdminProductDto | null;
+}
+
+export interface AdminProductsResponse {
+  products: AdminProductDto[];
+}
+
 /** GET /api/occasions – katalog av tillfällen för wizard steg 1. */
 export interface OccasionDto {
   id: string;

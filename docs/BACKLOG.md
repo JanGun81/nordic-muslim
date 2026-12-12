@@ -7,6 +7,7 @@ Levande backlogg för iterativ utveckling. Uppdateras löpande.
 - Prioritering: `P1` (högst), `P2`, `P3`.
 - Status: `todo`, `in progress`, `done`, `blocked`.
 - Testförst: varje post ska börja med tester (unit/API/E2E beroende på typ).
+- **Nya features → backlogg:** varje ny feature som byggs ska läggas till eller uppdateras i denna fil, även om den inte fanns här från början.
 - Branch:
   - `feature/...` för implementation
   - `test/...` för testarbete
@@ -25,14 +26,20 @@ Mål: komplett kundresa i webbappen – produkter, varukorg, beställning, betal
 
 Mål: skyddad yta där du kan sköta sortiment och ev. inlägg utan att röra kod. **Startas efter Epic A:s kärna** (orderflöde m.m. enligt din prioritering). Omfattning och uppdelning i mindre stories refinas löpande.
 
-Grovmalad backlogg för Epic B (ersätts eller bryts ned i mindre poster när du tar tag i epicken):
+**Epic B status (2026-12-12):** ADM-001–003, 005–007, 009–010 `done` (PR #8). ADM-004 blocked. ADM-008 (bilduppladdning) `todo`.
 
 | ID | Prioritet | Typ | Beskrivning | Tester först | Status |
 |----|-----------|-----|-------------|--------------|--------|
-| ADM-001 | P2 | Auth | Inloggning / session för admin-yta (leverantör väljs senare) | Unit + E2E | todo |
-| ADM-002 | P2 | Admin UI | Grundläggande `/admin`-layout och navigation | E2E | todo |
-| ADM-003 | P2 | CRUD | Skapa/redigera/ta bort produkter (och ev. kategorier) via API + formulär | API + Unit + E2E | todo |
-| ADM-004 | P3 | Innehåll | Ev. blogg/inlägg eller sidtexter – scope bestäms senare | TBD | todo |
+| ADM-001 | P2 | Auth | **Inloggning/session för admin:** Auth.js (NextAuth v5) Credentials + JWT. `User`/`UserRole` i Prisma, `AdminAuthService`, middleware skyddar `/admin` och `/api/admin`. Seed via `ADMIN_EMAIL`/`ADMIN_PASSWORD`. | Unit + E2E | done |
+| ADM-002 | P2 | Admin UI | **`/admin`-layout och navigation:** översikt, Produkter, Kategorier, Tillfällen, Logga ut, Till butiken. Login på `/admin/login`. Butikens kategorirail döljs. **Ingen publik Admin-länk** – ytan nås via bokmärkt `/admin`. `robots.txt` + `noindex`. | E2E | done |
+| ADM-003 | P2 | CRUD | **Produkt-CRUD:** `create`/`update`/`delete` via repository+service, `POST/PATCH/DELETE /api/admin/products`, formulär under `/admin/produkter`. Tillfällen som kryssrutor från katalog. | API + Unit + E2E | done |
+| ADM-004 | P3 | Innehåll | Ev. blogg/inlägg eller sidtexter – **scope bestäms senare** (ingen implementation förrän scope finns) | TBD | blocked |
+| ADM-005 | P2 | Admin UX | **Automatisk slug:** produkt-/kategori-/tillfälle-namn genererar slug (`slugFromName`); slug-fält dolt; förhandsvisning av webbadress. | Unit + E2E | done |
+| ADM-006 | P2 | CRUD | **Kategori-CRUD:** admin-API `/api/admin/categories`, sidor `/admin/kategorier`, översiktslänk “Hantera kategorier”. | API + Unit + E2E | done |
+| ADM-007 | P2 | CRUD | **Tillfälle-CRUD:** admin-API `/api/admin/occasions`, sidor `/admin/tillfallen`, översiktslänk “Hantera tillfällen”. | API + Unit + E2E | done |
+| ADM-008 | P2 | Admin UX | **Bilduppladdning:** “Välj fil”-knapp på produkt (och ev. tillfälle) istället för att kräva exakt Bild-URL; spara till t.ex. `public/images/` och behåll `imageUrl`. | Unit + E2E | todo |
+| ADM-009 | P2 | Admin UX | **Antal (lager):** `stockQuantity` på produkt; syns/redigeras i adminlista + formulär; **inte** i publikt API/`ProductDto`. | Unit + E2E | done |
+| ADM-010 | P2 | Test | **E2E-städa testdata:** admin-E2E tar bort skapade poster i testet; Playwright `globalTeardown` rensar kvarvarande `E2E `/`e2e-`-prefix i DB. | E2E | done |
 
 ## Nuvarande iteration
 

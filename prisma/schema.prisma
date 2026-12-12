@@ -42,6 +42,8 @@ model Product {
   categoryId  String // FK till produktkategori (Category).
   category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   inStock     Boolean   @default(true)
+  /** Lagerantal – syns i admin, inte i publikt API. */
+  stockQuantity Int     @default(0)
   /** Tillfällen för wizarden, t.ex. vardag, festligt, natt, bon. */
   occasions   String[]  @default([])
   createdAt   DateTime  @default(now())
@@ -118,4 +120,22 @@ enum OrderStatus {
 enum PaymentMethod {
   PAYPAL
   SWISH
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+/** Användare för admin (Epic B) och framtida kundkonto (AUTH). */
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  passwordHash String?
+  role         UserRole  @default(CUSTOMER)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([role])
 }

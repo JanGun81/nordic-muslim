@@ -66,7 +66,9 @@ Byt gärna till egen logotyp senare (samma filnamn och storlekar).
 
 ## Inloggning
 
-Just nu finns **ingen inloggning** – beställningar görs som gäst. Förstudie för kundkonto och orderhistorik: **[`docs/AUTH-FORSTUDIE.md`](docs/AUTH-FORSTUDIE.md)** (EA-011). Rekommendation: Auth.js med magic link; implementation i senare stories.
+Kundköp är **gästflöde** – ingen kundinloggning i butiken. Förstudie för kundkonto: **[`docs/AUTH-FORSTUDIE.md`](docs/AUTH-FORSTUDIE.md)** (EA-011).
+
+**Admin** (Epic B) nås bara via den dolda URL:en `/admin` (bokmärke). Det finns **ingen** Admin-knapp i butikens header, meny eller footer. Sätt `AUTH_SECRET`, `ADMIN_EMAIL` och `ADMIN_PASSWORD` i `.env`, kör `npm run db:push` och `npm run db:seed`. Logga in på `/admin/login`.
 
 ## Betalning
 
