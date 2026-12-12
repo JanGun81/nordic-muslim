@@ -26,7 +26,7 @@ Mål: komplett kundresa i webbappen – produkter, varukorg, beställning, betal
 
 Mål: skyddad yta där du kan sköta sortiment och ev. inlägg utan att röra kod. **Startas efter Epic A:s kärna** (orderflöde m.m. enligt din prioritering). Omfattning och uppdelning i mindre stories refinas löpande.
 
-**Epic B status (2026-12-12):** ADM-001–003, 005–007, 009–010 `done` (PR #8). ADM-004 blocked. ADM-008 (bilduppladdning) `todo`.
+**Epic B status (2026-12-12):** ADM-001–003, 005–010 `done` (PR #8 + ADM-008). ADM-004 blocked (Nyheter – scope bollad, ej startad).
 
 | ID | Prioritet | Typ | Beskrivning | Tester först | Status |
 |----|-----------|-----|-------------|--------------|--------|
@@ -37,7 +37,7 @@ Mål: skyddad yta där du kan sköta sortiment och ev. inlägg utan att röra ko
 | ADM-005 | P2 | Admin UX | **Automatisk slug:** produkt-/kategori-/tillfälle-namn genererar slug (`slugFromName`); slug-fält dolt; förhandsvisning av webbadress. | Unit + E2E | done |
 | ADM-006 | P2 | CRUD | **Kategori-CRUD:** admin-API `/api/admin/categories`, sidor `/admin/kategorier`, översiktslänk “Hantera kategorier”. | API + Unit + E2E | done |
 | ADM-007 | P2 | CRUD | **Tillfälle-CRUD:** admin-API `/api/admin/occasions`, sidor `/admin/tillfallen`, översiktslänk “Hantera tillfällen”. | API + Unit + E2E | done |
-| ADM-008 | P2 | Admin UX | **Bilduppladdning:** “Välj fil”-knapp på produkt (och ev. tillfälle) istället för att kräva exakt Bild-URL; spara till t.ex. `public/images/` och behåll `imageUrl`. | Unit + E2E | todo |
+| ADM-008 | P2 | Admin UX | **Bilduppladdning:** “Välj fil” på produkt/tillfälle → `POST /api/admin/uploads` sparar under `public/images/uploads/` och sätter `imageUrl`. Manuell URL kvar som valfritt. | Unit + E2E | done |
 | ADM-009 | P2 | Admin UX | **Antal (lager):** `stockQuantity` på produkt; syns/redigeras i adminlista + formulär; **inte** i publikt API/`ProductDto`. | Unit + E2E | done |
 | ADM-010 | P2 | Test | **E2E-städa testdata:** admin-E2E tar bort skapade poster i testet; Playwright `globalTeardown` rensar kvarvarande `E2E `/`e2e-`-prefix i DB. | E2E | done |
 

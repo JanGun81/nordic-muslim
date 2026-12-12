@@ -89,6 +89,8 @@ test.describe("Admin – skyddad yta", () => {
     await expect(page.getByRole("textbox", { name: "Slug", exact: true })).toHaveCount(0);
     await page.getByRole("spinbutton", { name: "Pris (SEK)" }).fill("450");
     await page.getByRole("spinbutton", { name: "Antal" }).fill("6");
+    await page.getByTestId("admin-image-file").setInputFiles("tests/e2e/fixtures/e2e-tiny.png");
+    await expect(page.getByLabel("Bild-URL")).toHaveValue(/\/images\/uploads\/e2e-tiny-.+\.png/);
     await page.getByRole("button", { name: "Skapa produkt" }).click();
 
     await expect(page).toHaveURL(/\/admin\/produkter$/);
@@ -98,6 +100,7 @@ test.describe("Admin – skyddad yta", () => {
 
     await page.getByRole("listitem").filter({ hasText: createdName }).getByRole("link", { name: "Redigera" }).click();
     await expect(page.getByRole("heading", { name: "Redigera produkt" })).toBeVisible();
+    await expect(page.getByLabel("Bild-URL")).toHaveValue(/\/images\/uploads\/e2e-tiny-.+\.png/);
     await page.getByRole("textbox", { name: "Namn" }).fill(editedName);
     await expect(page.getByTestId("auto-slug-preview")).toContainText(
       `/produkter/e2e-adminprodukt-redigerad-${stamp}`,
@@ -109,6 +112,13 @@ test.describe("Admin – skyddad yta", () => {
     page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("listitem").filter({ hasText: editedName }).getByRole("button", { name: "Ta bort" }).click();
     await expect(page.getByRole("link", { name: editedName })).toHaveCount(0);
+  });
+
+  test("Produktformulär visar filväljare för bilduppladdning", async ({ page }) => {
+    await loginAsAdmin(page);
+    await page.goto("/admin/produkter/ny");
+    await expect(page.getByLabel("Välj bildfil")).toBeVisible();
+    await expect(page.getByLabel("Bild-URL")).toBeVisible();
   });
 
   test("Admin kan skapa kategori och tillfälle via översikten", async ({ page }) => {

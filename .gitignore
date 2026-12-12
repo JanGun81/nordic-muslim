@@ -45,5 +45,9 @@ coverage
 **/public/worker-*.js
 **/public/swe-worker-*.js
 
+# Admin-uppladdningar (behåll mappen)
+public/images/uploads/*
+!public/images/uploads/.gitkeep
+
 # Prisma
 prisma/migrations/**/migration_lock.toml

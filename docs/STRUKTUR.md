@@ -33,7 +33,7 @@ east-african-shop/
 ├── src/
 │   ├── app/                 # App Router: sidor + API
 │   │   ├── admin/           # Admin UI: login, översikt, produkt-CRUD (ADM-001–003)
-│   │   ├── api/admin/       # Skyddade admin-API:er (produkter)
+│   │   ├── api/admin/       # Skyddade admin-API:er (produkter, katalog, uploads)
 │   │   ├── api/auth/        # Auth.js handlers
 │   │   ├── api/categories/  # GET /api/categories
 │   │   ├── api/occasions/   # GET /api/occasions
