@@ -114,11 +114,17 @@ test.describe("Admin – skyddad yta", () => {
     await expect(page.getByRole("link", { name: editedName })).toHaveCount(0);
   });
 
-  test("Produktformulär visar filväljare för bilduppladdning", async ({ page }) => {
+  test("Produktformulär kan välja bild från /images-biblioteket", async ({ page }) => {
     await loginAsAdmin(page);
     await page.goto("/admin/produkter/ny");
-    await expect(page.getByLabel("Välj bildfil")).toBeVisible();
-    await expect(page.getByLabel("Bild-URL")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Välj från /images" })).toBeVisible();
+    await expect(page.getByLabel("Ladda upp ny bildfil")).toBeAttached();
+    await page.getByTestId("admin-image-library-open").click();
+    await expect(page.getByTestId("admin-image-library")).toBeVisible();
+    const firstImage = page.getByTestId("admin-image-library").getByRole("button").first();
+    await expect(firstImage).toBeVisible();
+    await firstImage.click();
+    await expect(page.getByLabel("Bild-URL")).toHaveValue(/\/images\//);
   });
 
   test("Admin kan skapa kategori och tillfälle via översikten", async ({ page }) => {

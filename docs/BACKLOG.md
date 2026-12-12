@@ -37,7 +37,7 @@ Mål: skyddad yta där du kan sköta sortiment och ev. inlägg utan att röra ko
 | ADM-005 | P2 | Admin UX | **Automatisk slug:** produkt-/kategori-/tillfälle-namn genererar slug (`slugFromName`); slug-fält dolt; förhandsvisning av webbadress. | Unit + E2E | done |
 | ADM-006 | P2 | CRUD | **Kategori-CRUD:** admin-API `/api/admin/categories`, sidor `/admin/kategorier`, översiktslänk “Hantera kategorier”. | API + Unit + E2E | done |
 | ADM-007 | P2 | CRUD | **Tillfälle-CRUD:** admin-API `/api/admin/occasions`, sidor `/admin/tillfallen`, översiktslänk “Hantera tillfällen”. | API + Unit + E2E | done |
-| ADM-008 | P2 | Admin UX | **Bilduppladdning:** “Välj fil” på produkt/tillfälle → `POST /api/admin/uploads` sparar under `public/images/uploads/` och sätter `imageUrl`. Manuell URL kvar som valfritt. | Unit + E2E | done |
+| ADM-008 | P2 | Admin UX | **Bildval:** bibliotek `GET /api/admin/images` (filer under `public/images`), plus uppladdning `POST /api/admin/uploads` → `uploads/`. `accept=image/*`. Manuell URL valfritt. | Unit + E2E | done |
 | ADM-009 | P2 | Admin UX | **Antal (lager):** `stockQuantity` på produkt; syns/redigeras i adminlista + formulär; **inte** i publikt API/`ProductDto`. | Unit + E2E | done |
 | ADM-010 | P2 | Test | **E2E-städa testdata:** admin-E2E tar bort skapade poster i testet; Playwright `globalTeardown` rensar kvarvarande `E2E `/`e2e-`-prefix i DB. | E2E | done |
 
