@@ -7,7 +7,7 @@ Kort logg över relevanta produkt-/varumärkes- och UI-ändringar (ej full git-h
 ### Epic B – Admin (ADM-001–003)
 
 - **ADM-001:** Auth.js Credentials + JWT, `User` med roll `ADMIN`, seed via `ADMIN_*`, skydd av `/admin` och `/api/admin`.
-- **ADM-002:** `/admin` layout/navigation och `/admin/login`.
+- **ADM-002:** `/admin` layout/navigation och `/admin/login`. Ingen publik Admin-knapp; endast dold URL. `robots.txt` och `noindex` på admin.
 - **ADM-003:** Produkt-CRUD via admin-API och formulär under `/admin/produkter`.
 - **ADM-004:** kvar `blocked` tills innehålls-scope bestäms.
 

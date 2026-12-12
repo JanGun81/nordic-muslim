@@ -30,7 +30,7 @@ Grovmalad backlogg för Epic B (ersätts eller bryts ned i mindre poster när du
 | ID | Prioritet | Typ | Beskrivning | Tester först | Status |
 |----|-----------|-----|-------------|--------------|--------|
 | ADM-001 | P2 | Auth | **Inloggning/session för admin:** Auth.js (NextAuth v5) Credentials + JWT. `User`/`UserRole` i Prisma, `AdminAuthService`, middleware skyddar `/admin` och `/api/admin`. Seed via `ADMIN_EMAIL`/`ADMIN_PASSWORD`. | Unit + E2E | done |
-| ADM-002 | P2 | Admin UI | **`/admin`-layout och navigation:** översikt, Produkter, Logga ut, Till butiken. Login på `/admin/login`. Butikens kategorirail döljs. | E2E | done |
+| ADM-002 | P2 | Admin UI | **`/admin`-layout och navigation:** översikt, Produkter, Logga ut, Till butiken. Login på `/admin/login`. Butikens kategorirail döljs. **Ingen publik Admin-länk** – ytan nås via bokmärkt `/admin`. | E2E | done |
 | ADM-003 | P2 | CRUD | **Produkt-CRUD:** `create`/`update`/`delete` i repository+service, `POST/PATCH/DELETE /api/admin/products`, formulär under `/admin/produkter`. Kategori-CRUD ej i denna iteration (fortfarande read-only). | API + Unit + E2E | done |
 | ADM-004 | P3 | Innehåll | Ev. blogg/inlägg eller sidtexter – **scope bestäms senare** (ingen implementation förrän scope finns) | TBD | blocked |
 

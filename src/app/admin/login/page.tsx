@@ -53,9 +53,10 @@ export default async function AdminLoginPage({
           }
         }}
       >
-        <label className="block text-sm">
+        <label className="block text-sm" htmlFor="admin-email">
           <span className="text-ink">E-post</span>
           <input
+            id="admin-email"
             name="email"
             type="email"
             required
@@ -63,9 +64,10 @@ export default async function AdminLoginPage({
             className="mt-1 w-full rounded border border-warm-300 bg-white px-3 py-2"
           />
         </label>
-        <label className="block text-sm">
+        <label className="block text-sm" htmlFor="admin-password">
           <span className="text-ink">Lösenord</span>
           <input
+            id="admin-password"
             name="password"
             type="password"
             required

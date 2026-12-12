@@ -2,8 +2,15 @@
  * Admin-layout – egen navigation, utan butikens kategorirail-känsla.
  */
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import { auth, signOut } from "@/lib/auth";
+
+/** Admin ska inte indexeras. Ingen publik länk i butiken – endast bokmärkt URL. */
+export const metadata: Metadata = {
+  title: "Administration · Nordic Muslim",
+  robots: { index: false, follow: false },
+};
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
