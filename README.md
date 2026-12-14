@@ -64,9 +64,11 @@ node scripts/generate-pwa-icons.mjs
 
 Byt gärna till egen logotyp senare (samma filnamn och storlekar).
 
-## Inloggning
+## Admin och inloggning
 
-Just nu finns **ingen inloggning** – beställningar görs som gäst. Förstudie för kundkonto och orderhistorik: **[`docs/AUTH-FORSTUDIE.md`](docs/AUTH-FORSTUDIE.md)** (EA-011). Rekommendation: Auth.js med magic link; implementation i senare stories.
+Adminytan finns på **`/admin`** (inloggning på `/admin/login`). Auth.js Credentials + rollen `ADMIN`. Sätt `AUTH_SECRET`, `ADMIN_EMAIL` och `ADMIN_PASSWORD` i `.env`, kör `npm run db:seed`, logga sedan in.
+
+Kundkassan är fortfarande **gästflöde**. Förstudie för kundkonto/orderhistorik: **[`docs/AUTH-FORSTUDIE.md`](docs/AUTH-FORSTUDIE.md)** (EA-011).
 
 ## Betalning
 

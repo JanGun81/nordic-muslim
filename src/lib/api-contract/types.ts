@@ -31,6 +31,7 @@ export interface ProductDto {
   categoryId: string;
   category: ProductCategoryDto;
   inStock: boolean;
+  stockQuantity?: number;
   createdAt: string; // ISO
   updatedAt: string;
   variants?: ProductVariantDto[];
@@ -97,4 +98,23 @@ export interface CreateOrderResponse {
 /** POST /api/orders – validerings- eller affärsfel. */
 export interface CreateOrderErrorBody {
   errors: string[];
+}
+
+/** Admin produkt-CRUD – gemensam felform. */
+export interface AdminErrorBody {
+  errors: string[];
+}
+
+export interface NewsPostDto {
+  id: string;
+  title: string;
+  slug: string;
+  body: string;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NewsPostsResponse {
+  posts: NewsPostDto[];
 }

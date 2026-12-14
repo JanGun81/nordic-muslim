@@ -26,6 +26,7 @@ export function toProductDto(p: ProductWithCategory): ProductDto {
     categoryId: p.categoryId,
     category: p.category,
     inStock: p.inStock,
+    stockQuantity: p.stockQuantity,
     createdAt: p.createdAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
     variants: p.variants.map(toVariantDto),

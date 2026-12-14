@@ -20,6 +20,11 @@ const vardag: Occasion = {
 function createMockRepo(rows: Occasion[]): IOccasionRepository {
   return {
     findAllOrdered: vi.fn().mockResolvedValue(rows),
+    findById: vi.fn(),
+    findBySlug: vi.fn().mockResolvedValue(null),
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn().mockResolvedValue(true),
   };
 }
 

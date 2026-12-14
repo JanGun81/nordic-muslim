@@ -6,8 +6,16 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { newsService } from "@/lib/core/services";
+import type { NewsPost } from "@/lib/core/types/news";
 
-export default function HomePage() {
+export default async function HomePage() {
+  let posts: NewsPost[] = [];
+  try {
+    posts = await newsService.listPublished();
+  } catch {
+    posts = [];
+  }
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader variant="home" />
@@ -65,6 +73,27 @@ export default function HomePage() {
             </div>
           </Link>
         </div>
+
+        <section className="mt-12 border-t border-warm-200 pt-8" aria-labelledby="news-heading">
+          <h3 id="news-heading" className="mb-4 text-lg font-semibold text-earth-dark">
+            Nyheter
+          </h3>
+          {posts.length === 0 ? (
+            <p className="text-sm text-ink-muted">Inga nyheter just nu.</p>
+          ) : (
+            <ul className="grid max-w-3xl gap-4">
+              {posts.map((post) => (
+                <li key={post.id} className="rounded-2xl border border-warm-300 bg-[#fffdf7] px-5 py-4 shadow-card">
+                  <p className="text-xs uppercase tracking-wider text-ink-muted">
+                    {post.createdAt.toLocaleDateString("sv-SE")}
+                  </p>
+                  <h4 className="mt-1 text-lg font-semibold text-earth-dark">{post.title}</h4>
+                  <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink">{post.body}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         <section className="mt-12 border-t border-warm-200 pt-8">
           <h3 className="mb-3 text-lg font-semibold text-earth-dark">Populära kategorier</h3>

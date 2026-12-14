@@ -1,8 +1,9 @@
 /**
- * Seed – kategorier, abaya-produkter och färgvarianter.
+ * Seed – kategorier, abaya-produkter, färgvarianter och admin-användare.
  * Kör: npx prisma db seed (eller node prisma/seed.js efter db push)
  */
 const { PrismaClient } = require("@prisma/client");
+const bcrypt = require("bcryptjs");
 const prisma = new PrismaClient();
 
 const categories = [
@@ -111,7 +112,47 @@ async function main() {
       });
     }
   }
-  console.log("Seed klar: kategorier, tillfällen, 3 abayas och färgvarianter.");
+  const adminEmail = (process.env.ADMIN_EMAIL || "admin@nordicmuslim.local").trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
+  const passwordHash = await bcrypt.hash(adminPassword, 10);
+  await prisma.user.upsert({
+    where: { email: adminEmail },
+    create: {
+      email: adminEmail,
+      name: "Admin",
+      role: "ADMIN",
+      passwordHash,
+    },
+    update: {
+      role: "ADMIN",
+      passwordHash,
+      name: "Admin",
+    },
+  });
+
+  const news = [
+    {
+      slug: "valkommen",
+      title: "Välkommen till Nordic Muslim",
+      body: "Butiken är öppen för beställning. Bläddra i sortimentet eller gå steg för steg via beställningsguiden.",
+    },
+    {
+      slug: "nya-plagg",
+      title: "Fler plagg är på väg",
+      body: "Vi fyller på med baati, dirac, macwiis, khamis och klänningar. Håll utkik här på startsidan.",
+    },
+  ];
+  for (const post of news) {
+    await prisma.newsPost.upsert({
+      where: { slug: post.slug },
+      create: { ...post, published: true },
+      update: { title: post.title, body: post.body, published: true },
+    });
+  }
+
+  console.log(
+    `Seed klar: kategorier, tillfällen, 3 abayas, färgvarianter, nyheter och admin (${adminEmail}).`,
+  );
 }
 
 main()

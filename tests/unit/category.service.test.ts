@@ -28,6 +28,16 @@ const catB: Category = {
 function createMockRepo(cats: Category[]): ICategoryRepository {
   return {
     findAllOrderedByName: vi.fn().mockResolvedValue(cats),
+    findById: vi.fn(),
+    findBySlug: vi.fn().mockResolvedValue(null),
+    countProducts: vi.fn().mockResolvedValue(0),
+    create: vi.fn().mockImplementation(async (input) => ({
+      ...catA,
+      ...input,
+      id: "new",
+    })),
+    update: vi.fn(),
+    delete: vi.fn().mockResolvedValue(true),
   };
 }
 
@@ -42,5 +52,18 @@ describe("CategoryService", () => {
     expect(result).toHaveLength(2);
     expect(result[0].slug).toBe("baatis");
     expect(result[1].slug).toBe("dirac");
+  });
+
+  it("deleteCategory vägrar när kategorin har produkter", async () => {
+    const repo = createMockRepo([catA]);
+    vi.mocked(repo.countProducts).mockResolvedValue(2);
+    const service = new CategoryService(repo);
+
+    const result = await service.deleteCategory("a");
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors.join(" ")).toMatch(/produkter/i);
+    expect(repo.delete).not.toHaveBeenCalled();
   });
 });

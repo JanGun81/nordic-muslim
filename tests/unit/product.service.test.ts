@@ -30,6 +30,9 @@ function createMockRepo(): IProductRepository {
     findById: vi.fn().mockResolvedValue(mockProduct),
     findBySlug: vi.fn().mockResolvedValue(mockProduct),
     findByCategoryId: vi.fn().mockResolvedValue([mockProduct]),
+    create: vi.fn().mockResolvedValue(mockProduct),
+    update: vi.fn().mockResolvedValue(mockProduct),
+    delete: vi.fn().mockResolvedValue(true),
   };
 }
 
@@ -76,4 +79,65 @@ describe("ProductService", () => {
 
     expect(repo.findByCategoryId).toHaveBeenCalledWith("cat-1");
   });
+
+  it("createProduct avvisar dubbel slug", async () => {
+    const repo = createMockRepo();
+    const service = new ProductService(repo);
+
+    const result = await service.createProduct({
+      name: "Ny",
+      slug: "test-dirac",
+      description: null,
+      priceCents: 1000,
+      imageUrl: null,
+      categoryId: "cat-1",
+      inStock: true,
+      stockQuantity: 1,
+      occasions: [],
+    });
+
+    expect(result.ok).toBe(false);
+    expect(repo.create).not.toHaveBeenCalled();
+  });
+
+  it("createProduct skapar när slug är ledig", async () => {
+    const repo = createMockRepo();
+    vi.mocked(repo.findBySlug).mockResolvedValueOnce(null);
+    const service = new ProductService(repo);
+
+    const input = {
+      name: "Ny",
+      slug: "ny-produkt",
+      description: null,
+      priceCents: 1000,
+      imageUrl: null,
+      categoryId: "cat-1",
+      inStock: true,
+      stockQuantity: 1,
+      occasions: ["vardag"],
+    };
+    const result = await service.createProduct(input);
+
+    expect(result.ok).toBe(true);
+    expect(repo.create).toHaveBeenCalledWith(input);
+  });
+
+  it("updateProduct returnerar fel när produkten saknas", async () => {
+    const repo = createMockRepo();
+    vi.mocked(repo.update).mockResolvedValueOnce(null);
+    const service = new ProductService(repo);
+
+    const result = await service.updateProduct("saknas", { name: "X" });
+    expect(result.ok).toBe(false);
+  });
+
+  it("deleteProduct anropar repository", async () => {
+    const repo = createMockRepo();
+    const service = new ProductService(repo);
+
+    const result = await service.deleteProduct("1");
+    expect(result.ok).toBe(true);
+    expect(repo.delete).toHaveBeenCalledWith("1");
+  });
 });
+

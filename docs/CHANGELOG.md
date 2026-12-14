@@ -2,7 +2,21 @@
 
 Kort logg över relevanta produkt-/varumärkes- och UI-ändringar (ej full git-historik).
 
+## 2026-12-14
+
+### Admin och startsida
+
+- **ADM-005 / ADM-006:** Kategorier och tillfällen kan skapas, redigeras och tas bort i admin.
+- **ADM-007:** Produktformuläret har antal plagg. En beställning som ber om fler än saldot stoppas.
+- **ADM-004:** Publicerade nyheter visas på startsidan.
+
 ## 2026-12-06
+
+### Epic B – admin (ADM-001–003)
+
+- **ADM-001:** Auth.js (NextAuth v5) Credentials-login för admin, `User` + `UserRole` i Prisma, middleware skyddar `/admin`.
+- **ADM-002:** `/admin`-layout med navigation, översikt och inloggningssida.
+- **ADM-003:** Produkt-CRUD via `GET/POST /api/admin/products` och `PATCH/DELETE /api/admin/products/[id]` + admin-UI. ADM-004 (inlägg/sidtexter) orörd – scope TBD.
 
 ### Epic A – avslutande poster
 

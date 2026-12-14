@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
 import "./globals.css";
-import { CartProvider } from "@/lib/cart-context";
-import { CategoryNavRail } from "@/components/CategoryNavRail";
+import { ShopChrome } from "@/components/ShopChrome";
 
 export const metadata: Metadata = {
   title: "Nordic Muslim",
@@ -34,11 +32,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="sv">
-      <body className="min-h-screen lg:pl-56">
-        <CartProvider>{children}</CartProvider>
-        <Suspense fallback={null}>
-          <CategoryNavRail />
-        </Suspense>
+      <body>
+        <ShopChrome>{children}</ShopChrome>
       </body>
     </html>
   );

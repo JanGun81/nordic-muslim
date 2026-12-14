@@ -4,6 +4,7 @@
  */
 
 import { prisma } from "@/lib/db";
+import type { CreateProductInput, UpdateProductInput } from "@/lib/core/types/admin-product";
 import type { IProductRepository } from "./product.repository";
 import type { ProductVariant, ProductWithCategory } from "@/lib/core/types/product";
 
@@ -49,6 +50,7 @@ function mapRow(row: {
   imageUrl: string | null;
   categoryId: string;
   inStock: boolean;
+  stockQuantity: number;
   occasions: string[];
   createdAt: Date;
   updatedAt: Date;
@@ -64,6 +66,7 @@ function mapRow(row: {
     imageUrl: row.imageUrl,
     categoryId: row.categoryId,
     inStock: row.inStock,
+    stockQuantity: row.stockQuantity,
     occasions: row.occasions ?? [],
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -104,5 +107,55 @@ export class PrismaProductRepository implements IProductRepository {
       orderBy: { name: "asc" },
     });
     return rows.map(mapRow);
+  }
+
+  async create(input: CreateProductInput): Promise<ProductWithCategory> {
+    const row = await prisma.product.create({
+      data: {
+        name: input.name,
+        slug: input.slug,
+        description: input.description,
+        priceCents: input.priceCents,
+        imageUrl: input.imageUrl,
+        categoryId: input.categoryId,
+        inStock: input.inStock,
+        stockQuantity: input.stockQuantity,
+        occasions: input.occasions,
+      },
+      include: includeProduct,
+    });
+    return mapRow(row);
+  }
+
+  async update(id: string, input: UpdateProductInput): Promise<ProductWithCategory | null> {
+    try {
+      const row = await prisma.product.update({
+        where: { id },
+        data: {
+          ...(input.name !== undefined ? { name: input.name } : {}),
+          ...(input.slug !== undefined ? { slug: input.slug } : {}),
+          ...(input.description !== undefined ? { description: input.description } : {}),
+          ...(input.priceCents !== undefined ? { priceCents: input.priceCents } : {}),
+          ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
+          ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
+          ...(input.inStock !== undefined ? { inStock: input.inStock } : {}),
+          ...(input.stockQuantity !== undefined ? { stockQuantity: input.stockQuantity } : {}),
+          ...(input.occasions !== undefined ? { occasions: input.occasions } : {}),
+        },
+        include: includeProduct,
+      });
+      return mapRow(row);
+    } catch {
+      return null;
+    }
+  }
+
+  async delete(id: string): Promise<boolean> {
+    try {
+      await prisma.product.delete({ where: { id } });
+      return true;
+    } catch {
+      return false;
+    }
   }
 }

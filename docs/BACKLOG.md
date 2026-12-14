@@ -29,10 +29,13 @@ Grovmalad backlogg för Epic B (ersätts eller bryts ned i mindre poster när du
 
 | ID | Prioritet | Typ | Beskrivning | Tester först | Status |
 |----|-----------|-----|-------------|--------------|--------|
-| ADM-001 | P2 | Auth | Inloggning / session för admin-yta (leverantör väljs senare) | Unit + E2E | todo |
-| ADM-002 | P2 | Admin UI | Grundläggande `/admin`-layout och navigation | E2E | todo |
-| ADM-003 | P2 | CRUD | Skapa/redigera/ta bort produkter (och ev. kategorier) via API + formulär | API + Unit + E2E | todo |
-| ADM-004 | P3 | Innehåll | Ev. blogg/inlägg eller sidtexter – scope bestäms senare | TBD | todo |
+| ADM-001 | P2 | Auth | Inloggning / session för admin-yta – Auth.js Credentials + `UserRole.ADMIN`, seed via `ADMIN_EMAIL`/`ADMIN_PASSWORD` | Unit + E2E | done |
+| ADM-002 | P2 | Admin UI | Grundläggande `/admin`-layout och navigation (`/admin`, `/admin/produkter`, `/admin/login`) | E2E | done |
+| ADM-003 | P2 | CRUD | Skapa/redigera/ta bort produkter via `/api/admin/products` + adminformulär (kategorier: välj befintliga; ingen kategori-CRUD än) | API + Unit + E2E | done |
+| ADM-004 | P3 | Innehåll | Nyhetsflöde på startsidan. Admin under `/admin/nyheter` skapar, redigerar och publicerar inlägg. | Unit | done |
+| ADM-005 | P2 | Admin | Redigera kategorier: skapa, byt namn/slug, ta bort om inga produkter hör dit (`/admin/kategorier`) | Unit | done |
+| ADM-006 | P2 | Admin | Redigera tillfällen i wizarden (`/admin/tillfallen`). Byte av slug följer med på produkterna. | Unit | done |
+| ADM-007 | P2 | Admin | Antal plagg på produkt i admin, i stället för bara ja/nej i lager. Beställning av fler än saldot stoppas. | Unit | done |
 
 ## Nuvarande iteration
 

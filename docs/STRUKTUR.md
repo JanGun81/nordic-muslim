@@ -27,23 +27,29 @@ Denna fil beskriver hur kodbasen är organiserad, vilka lager som gäller och hu
 east-african-shop/
 ├── docs/                    # Denna dokumentation
 ├── prisma/
-│   ├── schema.prisma        # Category, Occasion, Product, ProductVariant, Order, OrderItem (PostgreSQL)
-│   └── seed.js              # Exempelkategorier och 3 produkter
+│   ├── schema.prisma        # Category, Occasion, Product, ProductVariant, Order, OrderItem, User (PostgreSQL)
+│   └── seed.js              # Exempelkategorier, 3 produkter + admin-användare
 ├── public/                  # Statiska filer, PWA-output (workbox), manifest.json
 ├── src/
 │   ├── app/                 # App Router: sidor + API
+│   │   ├── admin/           # Skyddad admin-yta (login, översikt, produkter)
+│   │   ├── api/admin/       # Admin produkt-CRUD (kräver ADMIN-session)
+│   │   ├── api/auth/        # Auth.js handlers
 │   │   ├── api/categories/  # GET /api/categories
 │   │   ├── api/occasions/   # GET /api/occasions
 │   │   ├── api/products/    # GET /api/products och GET /api/products/[slug]
 │   │   ├── bestall/         # Wizard: tillfälle → variant → varukorg
 │   │   ├── kassa/           # Gästkassa + tacksida
 │   │   ├── produkter/       # Produktlista med varukorg
-│   │   ├── layout.tsx       # Root: CartProvider, lg:pr-56, CategoryNavRail (Suspense)
+│   │   ├── layout.tsx       # Root: ShopChrome (butikschrome / admin utan rail)
 │   │   ├── page.tsx         # Startsida
 │   │   └── globals.css      # Design tokens / Tailwind
-│   ├── components/          # ProductCard, ProductGrid, CartSummary, SiteHeader, CategoryNavRail
+│   ├── components/          # ProductCard, ProductGrid, CartSummary, SiteHeader, CategoryNavRail, admin/*
+│   ├── middleware.ts        # Skyddar /admin (Auth.js)
 │   └── lib/
-│       ├── api-contract/    # DTO-typer + validering (t.ex. types.ts, order.ts)
+│       ├── api-contract/    # DTO-typer + validering (t.ex. types.ts, order.ts, product.ts)
+│       ├── auth.ts          # Auth.js + Credentials (Node)
+│       ├── auth.config.ts   # Edge-säker auth-config till middleware
 │       ├── core/
 │       │   ├── repositories/ # Product + Category repositories + Prisma-implementationer
 │       │   ├── services/     # ProductService, CategoryService + factory (index.ts)
@@ -99,6 +105,7 @@ Om databasen saknas eller anrop misslyckas returneras tom lista; `ProductGrid` f
 | **`Product`** | Grundprodukt: namn, slug, pris (öre), kategori, lagerflagga m.m. |
 | **`ProductVariant`** | **Variant** av samma produkt för kläd-dimensioner: valfria fält `style`, `color`, `size`, `material`, valfri `sku`, valfritt eget `priceCents` (annars ärvs pris från `Product` i affärslogik). En produkt kan ha **noll eller många** varianter – wizarden (`/bestall`) ska utgå från unika värden i dessa rader när den byggs ut (se `docs/BACKLOG.md`, EA-015). |
 | **`Order` / `OrderItem`** | Beställning och orderrader. `OrderItem` har alltid `productId`; **`productVariantId` är valfri** så man kan låsa vilken färg/storlek/stil som köptes. |
+| **`User`** | Admin (och framtida kundkonto). `role` = `CUSTOMER` \| `ADMIN`; admin loggar in med e-post + `passwordHash` via Auth.js. |
 
 **Skilj på:** *kategori* (vad för slags vara det är) vs *variant* (hur just den sälbara raden ser ut).
 
@@ -122,12 +129,15 @@ Delade typer ligger i `src/lib/api-contract/`. När nya endpoints läggs till: d
 | `tests/unit/occasion.service.test.ts` | OccasionService mot mockat repository |
 | `tests/unit/wizard.test.ts` | Wizardsteg: tillfälle, varianter, tomt sortiment |
 | `tests/e2e/home.spec.ts` | Startsida, API products/categories, höger sidopanel på stor skärm |
+| `tests/unit/product.api.test.ts`, `admin*.test.ts` | Admin produktvalidering, auth-helper, admin-API |
+| `tests/e2e/admin.spec.ts` | Admin-login, navigation, skapa/ta bort produkt |
 
 Kör: `npm run test` respektive `npm run test:e2e` (kräver `npx playwright install` första gången). Playwright startar dev-server på **port 3030** som standard (se `playwright.config.ts`) så den inte krockar med manuell `npm run dev` på 3000.
 
 ## Miljövariabler
 
 - `DATABASE_URL` – PostgreSQL-anslutningssträng (se `.env.example`).
+- `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` – admin-inloggning (Epic B).
 
 ---
 
@@ -142,6 +152,6 @@ Kör: `npm run test` respektive `npm run test:e2e` (kräver `npx playwright inst
 3. **Produktdetaljsida** – route `app/produkter/[slug]/page.tsx` + `GET /api/products/[slug]` (tjänsten har redan `getProductBySlug`).
 4. **Wizard på `/bestall`** – steg-för-steg enligt backlogg EA-008–EA-014.
 5. **PWA-ikoner** – `public/icon-192.png` och `public/icon-512.png` (klara, EA-009; se rot-README).
-6. **Auth (valfritt)** – förstudie klar i `docs/AUTH-FORSTUDIE.md` (EA-011); implementation enligt AUTH-stories där.
+6. **Kundauth (valfritt)** – admin finns (Epic B ADM-001–003); kundkonto/orderhistorik enligt `docs/AUTH-FORSTUDIE.md` (EA-011).
 
 Uppdatera denna fil när nya mappar eller lager tillkommer.
