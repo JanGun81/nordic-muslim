@@ -13,7 +13,7 @@ export default function BestallPage() {
     <div className="flex min-h-screen flex-col">
       <SiteHeader
         variant="page"
-        pageTitle="Steg-för-steg beställning"
+        pageTitle="Hitta din look"
         back={{ href: "/", label: "Tillbaka" }}
       />
 

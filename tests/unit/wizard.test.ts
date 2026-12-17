@@ -133,7 +133,10 @@ describe("wizardView", () => {
     expect(view.type).toBe("dimension");
     if (view.type === "dimension") {
       expect(view.dimension).toBe("color");
-      expect(view.options).toEqual(["Brun", "Grön"]);
+      expect(view.options).toEqual([
+        { value: "Brun", available: true },
+        { value: "Grön", available: true },
+      ]);
     }
   });
 
@@ -146,8 +149,57 @@ describe("wizardView", () => {
     }
   });
 
-  it("når lägg-i-varukorg när färg är vald och storlek är unik", () => {
+  it("ber om storlek efter färg även när bara en storlek finns", () => {
     const selected = selectDimension(selectOccasion(EMPTY_WIZARD_SELECTION, "vardag"), "color", "Brun");
+    const view = wizardView(catalog, selected, occasionCatalog);
+    expect(view.type).toBe("dimension");
+    if (view.type === "dimension") {
+      expect(view.dimension).toBe("size");
+      expect(view.label).toBe("Storlek");
+      expect(view.options).toEqual([{ value: "54-58", available: true }]);
+    }
+  });
+
+  it("låter kunden välja bland flera storlekar och gråar ut slutsålda", () => {
+    const sized = product({
+      id: "p-sizes",
+      name: "Abaya flera storlekar",
+      slug: "abaya-flera",
+      occasions: ["vardag"],
+      variants: [
+        variant({ id: "v-50", color: "Brun", size: "50", inStock: false }),
+        variant({ id: "v-54", color: "Brun", size: "54-58" }),
+        variant({ id: "v-58", color: "Brun", size: "58" }),
+      ],
+    });
+    const selected = selectDimension(selectOccasion(EMPTY_WIZARD_SELECTION, "vardag"), "color", "Brun");
+    const view = wizardView([sized], selected, occasionCatalog);
+    expect(view.type).toBe("dimension");
+    if (view.type === "dimension") {
+      expect(view.options).toEqual([
+        { value: "50", available: false },
+        { value: "54-58", available: true },
+        { value: "58", available: true },
+      ]);
+    }
+
+    const picked = selectDimension(selected, "size", "58");
+    const added = wizardView([sized], picked, occasionCatalog);
+    expect(added.type).toBe("add");
+    if (added.type === "add") {
+      expect(added.line.variant?.id).toBe("v-58");
+    }
+
+    const blocked = wizardView([sized], selectDimension(selected, "size", "50"), occasionCatalog);
+    expect(blocked.type).toBe("dimension");
+  });
+
+  it("når lägg-i-varukorg när färg och storlek är valda", () => {
+    const selected = selectDimension(
+      selectDimension(selectOccasion(EMPTY_WIZARD_SELECTION, "vardag"), "color", "Brun"),
+      "size",
+      "54-58",
+    );
     const view = wizardView(catalog, selected, occasionCatalog);
     expect(view.type).toBe("add");
     if (view.type === "add") {
@@ -157,10 +209,10 @@ describe("wizardView", () => {
 });
 
 describe("autoFillSelection", () => {
-  it("väljer enda produkten och enda storleken automatiskt", () => {
+  it("väljer enda produkten automatiskt men lämnar storlek till kunden", () => {
     const filled = autoFillSelection(catalog, selectOccasion(EMPTY_WIZARD_SELECTION, "vardag"));
     expect(filled.productId).toBe("p-vardag");
-    expect(filled.size).toBe("54-58");
+    expect(filled.size).toBeNull();
     expect(filled.color).toBeNull();
   });
 });

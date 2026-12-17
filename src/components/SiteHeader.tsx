@@ -70,7 +70,7 @@ export function SiteHeader({ variant, pageTitle, back }: SiteHeaderProps) {
           className="block rounded-lg px-3 py-2 text-[#f5f0e8]/95 hover:bg-white/10 text-sm"
           onClick={closeMenu}
         >
-          Beställ steg för steg
+          Hitta din look
         </Link>
       </li>
       <li>

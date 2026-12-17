@@ -87,7 +87,7 @@ export function CategoryNavRail() {
           })}
           <li className="mt-2 border-t border-[rgba(201,171,110,0.35)] pt-2">
             <Link href="/bestall" className={linkClass(pathname === "/bestall")}>
-              Beställ steg för steg
+              Hitta din look
             </Link>
           </li>
           <li>

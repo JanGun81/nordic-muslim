@@ -3,6 +3,7 @@
  * med två vägar in i butiken och senaste nyheter.
  */
 
+import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -43,7 +44,7 @@ export default async function HomePage() {
             className="group flex flex-col overflow-hidden rounded-2xl border border-warm-300 bg-[#fffdf7] shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(90,70,35,0.16)]"
           >
             <div className="nm-panel px-5 py-4">
-              <span className="text-sm font-medium text-[#d4c8b0]">Steg för steg</span>
+              <span className="text-sm font-medium text-[#d4c8b0]">Hitta din look</span>
               <h3 className="mt-1 text-xl font-bold">Börja här</h3>
             </div>
             <div className="flex-1 px-5 py-4">
@@ -91,15 +92,28 @@ export default async function HomePage() {
           {latestNews.length === 0 ? (
             <p className="text-sm text-ink-muted">Inga nyheter publicerade ännu.</p>
           ) : (
-            <ul className="space-y-4">
+            <ul className="divide-y divide-warm-300 border-y border-warm-300">
               {latestNews.map((post) => (
                 <li key={post.id}>
-                  <Link href={`/nyheter/${post.slug}`} className="group block">
-                    <p className="text-xs text-ink-muted">{formatDate(post.publishedAt)}</p>
-                    <p className="font-medium text-ink group-hover:underline">{post.title}</p>
-                    {post.excerpt ? (
-                      <p className="mt-0.5 text-sm text-ink-muted line-clamp-2">{post.excerpt}</p>
-                    ) : null}
+                  <Link href={`/nyheter/${post.slug}`} className="group flex items-center gap-4 py-4">
+                    <span className="relative h-20 w-36 shrink-0 overflow-hidden rounded-lg bg-warm-50">
+                      {post.imageUrl ? (
+                        <Image
+                          src={post.imageUrl}
+                          alt=""
+                          fill
+                          className="object-contain"
+                          unoptimized
+                        />
+                      ) : null}
+                    </span>
+                    <span className="min-w-0">
+                      <p className="text-xs text-ink-muted">{formatDate(post.publishedAt)}</p>
+                      <p className="font-medium text-ink group-hover:underline">{post.title}</p>
+                      {post.excerpt ? (
+                        <p className="mt-0.5 text-sm text-ink-muted line-clamp-2">{post.excerpt}</p>
+                      ) : null}
+                    </span>
                   </Link>
                 </li>
               ))}

@@ -33,13 +33,14 @@ Mål: skyddad yta där du kan sköta sortiment och ev. inlägg utan att röra ko
 | ADM-001 | P2 | Auth | **Inloggning/session för admin:** Auth.js (NextAuth v5) Credentials + JWT. `User`/`UserRole` i Prisma, `AdminAuthService`, middleware skyddar `/admin` och `/api/admin`. Seed via `ADMIN_EMAIL`/`ADMIN_PASSWORD`. | Unit + E2E | done |
 | ADM-002 | P2 | Admin UI | **`/admin`-layout och navigation:** översikt, Produkter, Kategorier, Tillfällen, Logga ut, Till butiken. Login på `/admin/login`. Butikens kategorirail döljs. **Ingen publik Admin-länk** – ytan nås via bokmärkt `/admin`. `robots.txt` + `noindex`. | E2E | done |
 | ADM-003 | P2 | CRUD | **Produkt-CRUD:** `create`/`update`/`delete` via repository+service, `POST/PATCH/DELETE /api/admin/products`, formulär under `/admin/produkter`. Tillfällen som kryssrutor från katalog. | API + Unit + E2E | done |
-| ADM-004 | P2 | Innehåll | **Nyheter:** `NewsPost` CRUD i admin (`/admin/nyheter`), publik `/nyheter` + detalj, meny-länk, 3 senaste på startsida. Titel/slug/ingress/brödtext/bild/publicerad. | Unit + E2E | done |
+| ADM-004 | P2 | Innehåll | **Nyheter:** `NewsPost` CRUD i admin (`/admin/nyheter`), publik `/nyheter` + detalj, meny-länk, 3 senaste på startsida. Titel/slug/ingress/brödtext/bild/publicerad. Startsidan visar miniatyrbild och en linje mellan nyheterna. | Unit + E2E | done |
 | ADM-005 | P2 | Admin UX | **Automatisk slug:** produkt-/kategori-/tillfälle-namn genererar slug (`slugFromName`); slug-fält dolt; förhandsvisning av webbadress. | Unit + E2E | done |
 | ADM-006 | P2 | CRUD | **Kategori-CRUD:** admin-API `/api/admin/categories`, sidor `/admin/kategorier`, översiktslänk “Hantera kategorier”. | API + Unit + E2E | done |
 | ADM-007 | P2 | CRUD | **Tillfälle-CRUD:** admin-API `/api/admin/occasions`, sidor `/admin/tillfallen`, översiktslänk “Hantera tillfällen”. | API + Unit + E2E | done |
 | ADM-008 | P2 | Admin UX | **Bildval:** bibliotek `GET /api/admin/images` (filer under `public/images`), plus uppladdning `POST /api/admin/uploads` → `uploads/`. `accept=image/*`. Manuell URL valfritt. | Unit + E2E | done |
 | ADM-009 | P2 | Admin UX | **Antal (lager):** `stockQuantity` på produkt; syns/redigeras i adminlista + formulär; **inte** i publikt API/`ProductDto`. | Unit + E2E | done |
 | ADM-010 | P2 | Test | **E2E-städa testdata:** admin-E2E tar bort skapade poster i testet; Playwright `globalTeardown` rensar kvarvarande `E2E `/`e2e-`-prefix i DB. | E2E | done |
+| EA-021 | P2 | UX | **Guiden «Hitta din look»:** rubriken ersätter «Steg för steg». Wizarden har ett eget steg **Storlek**. Flera storlekar på plagget visas som val. Bara storlekar i lager går att välja; övriga är utgråade med «slutsåld». | Unit + E2E | done |
 
 ## Nuvarande iteration
 

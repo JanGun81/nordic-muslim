@@ -51,6 +51,11 @@ export interface WizardLine {
   variant: ProductVariantDto | null;
 }
 
+export interface WizardDimensionOption {
+  value: string;
+  available: boolean;
+}
+
 export type WizardView =
   | { type: "empty" }
   | {
@@ -58,7 +63,7 @@ export type WizardView =
       options: { id: string; label: string; available: boolean; imageUrl?: string | null }[];
     }
   | { type: "product"; options: ProductDto[] }
-  | { type: "dimension"; dimension: WizardDimension; label: string; options: string[] }
+  | { type: "dimension"; dimension: WizardDimension; label: string; options: WizardDimensionOption[] }
   | { type: "add"; line: WizardLine };
 
 export function resolveWizardCatalog(
@@ -135,6 +140,32 @@ function uniqueProducts(lines: WizardLine[]): ProductDto[] {
   return [...byId.values()];
 }
 
+/** Storlekar på valt plagg. Valbar bara om en matchande variant finns i lager. */
+export function sizeChoices(products: ProductDto[], selection: WizardSelection): WizardDimensionOption[] {
+  const withoutSize = { ...selection, size: null };
+  const scoped = selection.productId
+    ? products.filter((product) => product.id === selection.productId)
+    : uniqueProducts(matchingLines(products, withoutSize));
+
+  const ordered: string[] = [];
+  const seen = new Set<string>();
+  for (const product of scoped) {
+    for (const variant of product.variants ?? []) {
+      if (!variant.size || seen.has(variant.size)) continue;
+      seen.add(variant.size);
+      ordered.push(variant.size);
+    }
+  }
+
+  const available = new Set<string>();
+  for (const { product, variant } of matchingLines(products, withoutSize)) {
+    if (!variant?.size || !product.inStock || !variant.inStock) continue;
+    available.add(variant.size);
+  }
+
+  return ordered.map((value) => ({ value, available: available.has(value) }));
+}
+
 export function autoFillSelection(
   products: ProductDto[],
   selection: WizardSelection,
@@ -150,6 +181,7 @@ export function autoFillSelection(
 
   const scoped = matchingLines(products, next);
   for (const dimension of WIZARD_DIMENSIONS) {
+    if (dimension === "size") continue;
     if (next[dimension]) continue;
     const values = uniqueDimensionValues(scoped, dimension);
     if (values.length === 1) {
@@ -180,6 +212,19 @@ export function wizardView(
   }
 
   for (const dimension of WIZARD_DIMENSIONS) {
+    if (dimension === "size") {
+      const choices = sizeChoices(products, filled);
+      if (choices.length === 0) continue;
+      const chosen = filled.size ? choices.find((choice) => choice.value === filled.size) : undefined;
+      if (chosen?.available) continue;
+      return {
+        type: "dimension",
+        dimension: "size",
+        label: DIMENSION_LABELS.size,
+        options: choices,
+      };
+    }
+
     if (filled[dimension]) continue;
     const values = uniqueDimensionValues(lines, dimension);
     if (values.length === 0) continue;
@@ -187,7 +232,7 @@ export function wizardView(
       type: "dimension",
       dimension,
       label: DIMENSION_LABELS[dimension],
-      options: values,
+      options: values.map((value) => ({ value, available: true })),
     };
   }
 
