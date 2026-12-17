@@ -1,113 +1,137 @@
-/**
- * Unit-tester för admin produkt-API-routes (mockad session + service).
- */
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { GET, POST } from "@/app/api/admin/products/route";
+import { PATCH, DELETE } from "@/app/api/admin/products/[id]/route";
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const { requireAdminSessionMock, productServiceMock } = vi.hoisted(() => ({
+const {
+  requireAdminSessionMock,
+  getAllProductsMock,
+  createProductMock,
+  getProductByIdMock,
+  updateProductMock,
+  deleteProductMock,
+} = vi.hoisted(() => ({
   requireAdminSessionMock: vi.fn(),
-  productServiceMock: {
-    getAllProducts: vi.fn(),
-    createProduct: vi.fn(),
-    updateProduct: vi.fn(),
-    deleteProduct: vi.fn(),
-  },
+  getAllProductsMock: vi.fn(),
+  createProductMock: vi.fn(),
+  getProductByIdMock: vi.fn(),
+  updateProductMock: vi.fn(),
+  deleteProductMock: vi.fn(),
 }));
 
-vi.mock("@/lib/require-admin", () => ({
+vi.mock("@/lib/admin-session", () => ({
   requireAdminSession: requireAdminSessionMock,
 }));
 
 vi.mock("@/lib/core/services", () => ({
-  productService: productServiceMock,
+  productService: {
+    getAllProducts: getAllProductsMock,
+    createProduct: createProductMock,
+    getProductById: getProductByIdMock,
+    updateProduct: updateProductMock,
+    deleteProduct: deleteProductMock,
+  },
 }));
-
-import { GET, POST } from "@/app/api/admin/products/route";
-import { DELETE, PATCH } from "@/app/api/admin/products/[id]/route";
-import { NextResponse } from "next/server";
 
 const sampleProduct = {
   id: "p1",
   name: "Test",
   slug: "test",
   description: null,
-  priceCents: 1000,
+  priceCents: 10000,
   imageUrl: null,
-  categoryId: "cat-1",
+  categoryId: "c1",
   inStock: true,
+  stockQuantity: 7,
   occasions: [],
-  createdAt: new Date("2025-01-01"),
-  updatedAt: new Date("2025-01-01"),
-  category: { id: "cat-1", name: "Dirac", slug: "dirac" },
+  createdAt: new Date("2026-01-01T00:00:00.000Z"),
+  updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+  category: { id: "c1", name: "Dirac", slug: "dirac" },
   variants: [],
 };
 
-describe("GET/POST /api/admin/products", () => {
+describe("Admin product API", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    requireAdminSessionMock.mockReset();
+    getAllProductsMock.mockReset();
+    createProductMock.mockReset();
+    getProductByIdMock.mockReset();
+    updateProductMock.mockReset();
+    deleteProductMock.mockReset();
+    requireAdminSessionMock.mockResolvedValue({
+      ok: true,
+      session: { user: { id: "a1", email: "admin@x", role: "ADMIN" } },
+    });
   });
 
-  it("returnerar 401 utan admin-session", async () => {
-    requireAdminSessionMock.mockResolvedValue({
+  it("GET /api/admin/products returnerar 401 utan session", async () => {
+    requireAdminSessionMock.mockResolvedValueOnce({
       ok: false,
-      response: NextResponse.json({ errors: ["Ej behörig."] }, { status: 401 }),
+      status: 401,
+      errors: ["Admininloggning krävs."],
     });
     const res = await GET();
     expect(res.status).toBe(401);
   });
 
-  it("listar produkter för admin", async () => {
-    requireAdminSessionMock.mockResolvedValue({ ok: true, session: {} });
-    productServiceMock.getAllProducts.mockResolvedValue([sampleProduct]);
+  it("GET /api/admin/products listar produkter", async () => {
+    getAllProductsMock.mockResolvedValue([sampleProduct]);
     const res = await GET();
     expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.products).toHaveLength(1);
-    expect(body.products[0].slug).toBe("test");
+    const json = (await res.json()) as { products: { slug: string; stockQuantity: number }[] };
+    expect(json.products[0]?.slug).toBe("test");
+    expect(json.products[0]?.stockQuantity).toBe(7);
   });
 
-  it("skapar produkt", async () => {
-    requireAdminSessionMock.mockResolvedValue({ ok: true, session: {} });
-    productServiceMock.createProduct.mockResolvedValue({ ok: true, product: sampleProduct });
+  it("POST /api/admin/products skapar produkt", async () => {
+    createProductMock.mockResolvedValue(sampleProduct);
     const res = await POST(
       new Request("http://localhost/api/admin/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: "Test",
-          categoryId: "cat-1",
-          priceCents: 1000,
+          slug: "test",
+          categoryId: "c1",
+          priceCents: 10000,
         }),
       }),
     );
     expect(res.status).toBe(201);
-  });
-});
-
-describe("PATCH/DELETE /api/admin/products/[id]", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    requireAdminSessionMock.mockResolvedValue({ ok: true, session: {} });
+    expect(createProductMock).toHaveBeenCalled();
   });
 
-  it("uppdaterar produkt", async () => {
-    productServiceMock.updateProduct.mockResolvedValue({ ok: true, product: sampleProduct });
+  it("POST validerar body", async () => {
+    const res = await POST(
+      new Request("http://localhost/api/admin/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: "" }),
+      }),
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it("PATCH /api/admin/products/[id] uppdaterar", async () => {
+    updateProductMock.mockResolvedValue({ ...sampleProduct, name: "Nytt" });
     const res = await PATCH(
       new Request("http://localhost/api/admin/products/p1", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: "Test" }),
+        body: JSON.stringify({ name: "Nytt" }),
       }),
       { params: Promise.resolve({ id: "p1" }) },
     );
     expect(res.status).toBe(200);
+    const json = (await res.json()) as { product: { name: string } };
+    expect(json.product.name).toBe("Nytt");
   });
 
-  it("tar bort produkt", async () => {
-    productServiceMock.deleteProduct.mockResolvedValue({ ok: true });
+  it("DELETE /api/admin/products/[id] tar bort", async () => {
+    deleteProductMock.mockResolvedValue(undefined);
     const res = await DELETE(new Request("http://localhost/api/admin/products/p1"), {
       params: Promise.resolve({ id: "p1" }),
     });
     expect(res.status).toBe(200);
+    expect(deleteProductMock).toHaveBeenCalledWith("p1");
   });
 });

@@ -1,6 +1,10 @@
+/**
+ * Admin-inloggning (ADM-001).
+ */
+
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
+import { AuthError } from "next-auth";
+import { auth, signIn } from "@/lib/auth";
 
 export default async function AdminLoginPage({
   searchParams,
@@ -16,21 +20,65 @@ export default async function AdminLoginPage({
   const callbackUrl = params.callbackUrl && params.callbackUrl.startsWith("/admin")
     ? params.callbackUrl
     : "/admin";
+  const showError = params.error === "CredentialsSignin" || params.error === "1";
 
   return (
     <div className="mx-auto max-w-md">
-      <h1 className="font-serif text-3xl text-[#3f3530]">Logga in</h1>
-      <p className="mt-2 text-sm text-[#5c5346]">
-        Endast administratörer kan hantera sortimentet.
+      <h1 className="text-2xl font-semibold text-ink">Logga in</h1>
+      <p className="mt-2 text-sm text-ink-muted">
+        Skyddad yta för sortiment. Endast administratörskonto.
       </p>
-      {params.error ? (
+
+      {showError ? (
         <p className="mt-4 rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
-          Inloggningen misslyckades. Kontrollera e-post och lösenord.
+          Fel e-post eller lösenord.
         </p>
       ) : null}
-      <div className="mt-6">
-        <AdminLoginForm callbackUrl={callbackUrl} />
-      </div>
+
+      <form
+        className="mt-6 space-y-4"
+        action={async (formData) => {
+          "use server";
+          try {
+            await signIn("admin-credentials", {
+              email: String(formData.get("email") ?? ""),
+              password: String(formData.get("password") ?? ""),
+              redirectTo: callbackUrl,
+            });
+          } catch (error) {
+            if (error instanceof AuthError) {
+              redirect(`/admin/login?error=1&callbackUrl=${encodeURIComponent(callbackUrl)}`);
+            }
+            throw error;
+          }
+        }}
+      >
+        <label className="block text-sm" htmlFor="admin-email">
+          <span className="text-ink">E-post</span>
+          <input
+            id="admin-email"
+            name="email"
+            type="email"
+            required
+            autoComplete="username"
+            className="mt-1 w-full rounded border border-warm-300 bg-white px-3 py-2"
+          />
+        </label>
+        <label className="block text-sm" htmlFor="admin-password">
+          <span className="text-ink">Lösenord</span>
+          <input
+            id="admin-password"
+            name="password"
+            type="password"
+            required
+            autoComplete="current-password"
+            className="mt-1 w-full rounded border border-warm-300 bg-white px-3 py-2"
+          />
+        </label>
+        <button type="submit" className="nm-btn w-full rounded px-4 py-2.5 text-sm font-medium">
+          Logga in
+        </button>
+      </form>
     </div>
   );
 }

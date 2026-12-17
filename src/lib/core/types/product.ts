@@ -12,8 +12,8 @@ export interface Product {
   imageUrl: string | null;
   categoryId: string;
   inStock: boolean;
-  /** Saknas i äldre testdata. Satt från databasen i butiken. */
-  stockQuantity?: number;
+  /** Lagerantal – admin only i API-svar. */
+  stockQuantity: number;
   occasions: string[];
   createdAt: Date;
   updatedAt: Date;

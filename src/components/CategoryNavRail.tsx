@@ -24,10 +24,14 @@ export function CategoryNavRail() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activeCategory = searchParams.get("kategori")?.toLowerCase() ?? null;
+  const isAdmin = pathname.startsWith("/admin");
 
   const [categories, setCategories] = useState<ProductCategoryDto[]>(DEMO_CATEGORIES);
 
   useEffect(() => {
+    if (isAdmin) {
+      return;
+    }
     fetch("/api/categories")
       .then((res) => (res.ok ? res.json() : Promise.reject(res)))
       .then((data: CategoriesResponse) => {
@@ -36,9 +40,13 @@ export function CategoryNavRail() {
         }
       })
       .catch(() => setCategories(DEMO_CATEGORIES));
-  }, []);
+  }, [isAdmin]);
 
   const allProductsActive = pathname === "/produkter" && !activeCategory;
+
+  if (isAdmin) {
+    return null;
+  }
 
   return (
     <aside
@@ -79,7 +87,15 @@ export function CategoryNavRail() {
           })}
           <li className="mt-2 border-t border-[rgba(201,171,110,0.35)] pt-2">
             <Link href="/bestall" className={linkClass(pathname === "/bestall")}>
-              Beställ steg för steg
+              Hitta din look
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/nyheter"
+              className={linkClass(pathname === "/nyheter" || pathname.startsWith("/nyheter/"))}
+            >
+              Nyheter
             </Link>
           </li>
         </ul>

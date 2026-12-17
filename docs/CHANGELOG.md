@@ -2,21 +2,25 @@
 
 Kort logg över relevanta produkt-/varumärkes- och UI-ändringar (ej full git-historik).
 
-## 2026-12-14
+## 2026-12-13
 
-### Admin och startsida
+### Produktbeslut
 
-- **ADM-005 / ADM-006:** Kategorier och tillfällen kan skapas, redigeras och tas bort i admin.
-- **ADM-007:** Produktformuläret har antal plagg. En beställning som ber om fler än saldot stoppas.
-- **ADM-004:** Publicerade nyheter visas på startsidan.
+- **Inget kundkonto:** kassan förblir gästflöde. Kundinloggning/orderhistorik byggs inte (ev. aldrig) – minska kontoansvar vid intrång. Admin-auth oförändrad. Se `docs/BACKLOG.md` (icke-mål) och `docs/AUTH-FORSTUDIE.md`.
 
 ## 2026-12-06
 
-### Epic B – admin (ADM-001–003)
+### Epic B – Admin (ADM-001–003)
 
-- **ADM-001:** Auth.js (NextAuth v5) Credentials-login för admin, `User` + `UserRole` i Prisma, middleware skyddar `/admin`.
-- **ADM-002:** `/admin`-layout med navigation, översikt och inloggningssida.
-- **ADM-003:** Produkt-CRUD via `GET/POST /api/admin/products` och `PATCH/DELETE /api/admin/products/[id]` + admin-UI. ADM-004 (inlägg/sidtexter) orörd – scope TBD.
+- **ADM-001:** Auth.js Credentials + JWT, `User` med roll `ADMIN`, seed via `ADMIN_*`, skydd av `/admin` och `/api/admin`.
+- **ADM-002:** `/admin` layout/navigation och `/admin/login`. Ingen publik Admin-knapp; endast dold URL. `robots.txt` och `noindex` på admin.
+- **ADM-003:** Produkt-CRUD via admin-API och formulär under `/admin/produkter`.
+- **Admin UX:** produkt-slug fylls automatiskt från namnet; slug-fältet är dolt (förhandsvisning av webbadress).
+- **Admin katalog:** CRUD för kategorier och tillfällen; nav + översiktslänkar; tillfällen som kryssrutor på produktformulär.
+- **ADM-009:** Produktfält **Antal** (`stockQuantity`) i adminlista/formulär; exkluderas från publikt produkt-API.
+- **ADM-010:** E2E städar bort `E2E `/`e2e-`-testdata (Ta bort i test + Playwright global teardown).
+- **ADM-008:** Bildval via bibliotek under `/images` + uppladdning (JPEG/PNG/WebP/GIF) till `public/images/uploads/`.
+- **ADM-004:** Nyheter – admin-CRUD, `/nyheter`, meny + startsidans flöde (3 senaste).
 
 ### Epic A – avslutande poster
 

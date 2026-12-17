@@ -1,4 +1,4 @@
-import type { CreateProductInput, UpdateProductInput } from "@/lib/core/types/admin-product";
+import type { CreateProductInput, UpdateProductInput, ProductVariantWriteInput } from "@/lib/core/types/product-write";
 
 type ValidationResult<T> = { ok: true; value: T } | { ok: false; errors: string[] };
 
@@ -6,61 +6,68 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
-function slugify(name: string): string {
-  return name
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
+function isOptionalString(value: unknown): value is string | null | undefined {
+  return value === undefined || value === null || typeof value === "string";
 }
 
-function parseStock(
-  body: Record<string, unknown>,
-  errors: string[],
-  mode: "create" | "update",
-): { stockQuantity?: number; inStock?: boolean } {
-  if (body.stockQuantity !== undefined) {
-    if (
-      typeof body.stockQuantity !== "number" ||
-      !Number.isInteger(body.stockQuantity) ||
-      body.stockQuantity < 0
-    ) {
-      errors.push("stockQuantity måste vara ett heltal >= 0.");
-      return {};
-    }
-    return { stockQuantity: body.stockQuantity, inStock: body.stockQuantity > 0 };
-  }
-  if (mode === "create") {
-    const inStock = body.inStock === undefined ? true : Boolean(body.inStock);
-    return { stockQuantity: inStock ? 1 : 0, inStock };
-  }
-  if (body.inStock !== undefined) {
-    const inStock = Boolean(body.inStock);
-    return inStock ? { inStock } : { inStock, stockQuantity: 0 };
-  }
-  return {};
+function slugifyHint(slug: string): boolean {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
 }
 
-function parseOccasions(value: unknown, errors: string[]): string[] {
-  if (value === undefined || value === null) {
+function validateVariants(raw: unknown, errors: string[]): ProductVariantWriteInput[] | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+  if (!Array.isArray(raw)) {
+    errors.push("variants måste vara en lista.");
     return [];
   }
-  if (!Array.isArray(value)) {
-    errors.push("occasions måste vara en lista av sluggar.");
-    return [];
-  }
-  const out: string[] = [];
-  for (const item of value) {
-    if (!isNonEmptyString(item)) {
-      errors.push("Varje tillfälle i occasions måste vara en icke-tom sträng.");
-      continue;
+
+  const variants: ProductVariantWriteInput[] = [];
+  raw.forEach((item, index) => {
+    if (item === null || typeof item !== "object") {
+      errors.push(`variants[${index}] måste vara ett objekt.`);
+      return;
     }
-    out.push(item.trim().toLowerCase());
+    const row = item as Record<string, unknown>;
+    if (row.priceCents !== undefined && row.priceCents !== null) {
+      if (typeof row.priceCents !== "number" || !Number.isInteger(row.priceCents) || row.priceCents < 0) {
+        errors.push(`variants[${index}].priceCents måste vara ett icke-negativt heltal.`);
+      }
+    }
+    if (row.inStock !== undefined && typeof row.inStock !== "boolean") {
+      errors.push(`variants[${index}].inStock måste vara boolean.`);
+    }
+    variants.push({
+      style: typeof row.style === "string" ? row.style : row.style === null ? null : undefined,
+      color: typeof row.color === "string" ? row.color : row.color === null ? null : undefined,
+      size: typeof row.size === "string" ? row.size : row.size === null ? null : undefined,
+      material:
+        typeof row.material === "string" ? row.material : row.material === null ? null : undefined,
+      sku: typeof row.sku === "string" ? row.sku : row.sku === null ? null : undefined,
+      priceCents:
+        typeof row.priceCents === "number"
+          ? row.priceCents
+          : row.priceCents === null
+            ? null
+            : undefined,
+      imageUrl:
+        typeof row.imageUrl === "string" ? row.imageUrl : row.imageUrl === null ? null : undefined,
+      inStock: typeof row.inStock === "boolean" ? row.inStock : undefined,
+    });
+  });
+  return variants;
+}
+
+function validateOccasions(raw: unknown, errors: string[]): string[] | undefined {
+  if (raw === undefined) {
+    return undefined;
   }
-  return out;
+  if (!Array.isArray(raw) || raw.some((x) => typeof x !== "string")) {
+    errors.push("occasions måste vara en lista av strängar.");
+    return [];
+  }
+  return raw.map((s) => (s as string).trim()).filter(Boolean);
 }
 
 export function validateCreateProductRequest(input: unknown): ValidationResult<CreateProductInput> {
@@ -70,47 +77,38 @@ export function validateCreateProductRequest(input: unknown): ValidationResult<C
   if (!isNonEmptyString(body.name)) {
     errors.push("name är obligatoriskt.");
   }
-
-  let slug = isNonEmptyString(body.slug) ? body.slug.trim().toLowerCase() : "";
-  if (!slug && isNonEmptyString(body.name)) {
-    slug = slugify(body.name);
+  if (!isNonEmptyString(body.slug)) {
+    errors.push("slug är obligatoriskt.");
+  } else if (!slugifyHint(body.slug.trim())) {
+    errors.push("slug får bara innehålla a-z, 0-9 och bindestreck.");
   }
-  if (!slug) {
-    errors.push("slug är obligatoriskt (eller härleds från name).");
-  } else if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-    errors.push("slug får endast innehålla a-z, 0-9 och bindestreck.");
-  }
-
   if (!isNonEmptyString(body.categoryId)) {
     errors.push("categoryId är obligatoriskt.");
   }
-
-  if (typeof body.priceCents !== "number" || !Number.isInteger(body.priceCents) || body.priceCents < 0) {
-    errors.push("priceCents måste vara ett heltal >= 0 (öre).");
+  if (typeof body.priceCents !== "number" || !Number.isInteger(body.priceCents) || body.priceCents <= 0) {
+    errors.push("priceCents måste vara ett positivt heltal (öre).");
+  }
+  if (!isOptionalString(body.description)) {
+    errors.push("description måste vara sträng eller null.");
+  }
+  if (!isOptionalString(body.imageUrl)) {
+    errors.push("imageUrl måste vara sträng eller null.");
+  }
+  if (body.inStock !== undefined && typeof body.inStock !== "boolean") {
+    errors.push("inStock måste vara boolean.");
+  }
+  if (body.stockQuantity !== undefined) {
+    if (
+      typeof body.stockQuantity !== "number" ||
+      !Number.isInteger(body.stockQuantity) ||
+      body.stockQuantity < 0
+    ) {
+      errors.push("stockQuantity måste vara ett icke-negativt heltal.");
+    }
   }
 
-  const occasions = parseOccasions(body.occasions, errors);
-  const description =
-    body.description === undefined || body.description === null
-      ? null
-      : typeof body.description === "string"
-        ? body.description
-        : null;
-  if (body.description !== undefined && body.description !== null && typeof body.description !== "string") {
-    errors.push("description måste vara en sträng eller null.");
-  }
-
-  const imageUrl =
-    body.imageUrl === undefined || body.imageUrl === null
-      ? null
-      : typeof body.imageUrl === "string"
-        ? body.imageUrl.trim() || null
-        : null;
-  if (body.imageUrl !== undefined && body.imageUrl !== null && typeof body.imageUrl !== "string") {
-    errors.push("imageUrl måste vara en sträng eller null.");
-  }
-
-  const stock = parseStock(body, errors, "create");
+  const occasions = validateOccasions(body.occasions, errors);
+  const variants = validateVariants(body.variants, errors);
 
   if (errors.length > 0) {
     return { ok: false, errors };
@@ -120,14 +118,21 @@ export function validateCreateProductRequest(input: unknown): ValidationResult<C
     ok: true,
     value: {
       name: (body.name as string).trim(),
-      slug,
-      description: description === null ? null : description.trim() || null,
+      slug: (body.slug as string).trim(),
+      description:
+        typeof body.description === "string"
+          ? body.description
+          : body.description === null
+            ? null
+            : undefined,
       priceCents: body.priceCents as number,
-      imageUrl,
+      imageUrl:
+        typeof body.imageUrl === "string" ? body.imageUrl : body.imageUrl === null ? null : undefined,
       categoryId: (body.categoryId as string).trim(),
-      inStock: stock.inStock ?? true,
-      stockQuantity: stock.stockQuantity ?? 1,
+      inStock: typeof body.inStock === "boolean" ? body.inStock : undefined,
+      stockQuantity: typeof body.stockQuantity === "number" ? body.stockQuantity : undefined,
       occasions,
+      variants,
     },
   };
 }
@@ -135,84 +140,86 @@ export function validateCreateProductRequest(input: unknown): ValidationResult<C
 export function validateUpdateProductRequest(input: unknown): ValidationResult<UpdateProductInput> {
   const errors: string[] = [];
   const body = (input ?? {}) as Record<string, unknown>;
-  const value: UpdateProductInput = {};
 
-  if (body.name !== undefined) {
-    if (!isNonEmptyString(body.name)) {
-      errors.push("name får inte vara tomt.");
-    } else {
-      value.name = body.name.trim();
-    }
+  if (body.name !== undefined && !isNonEmptyString(body.name)) {
+    errors.push("name får inte vara tomt.");
   }
-
   if (body.slug !== undefined) {
     if (!isNonEmptyString(body.slug)) {
       errors.push("slug får inte vara tomt.");
-    } else {
-      const slug = body.slug.trim().toLowerCase();
-      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-        errors.push("slug får endast innehålla a-z, 0-9 och bindestreck.");
-      } else {
-        value.slug = slug;
-      }
+    } else if (!slugifyHint(body.slug.trim())) {
+      errors.push("slug får bara innehålla a-z, 0-9 och bindestreck.");
     }
   }
-
-  if (body.categoryId !== undefined) {
-    if (!isNonEmptyString(body.categoryId)) {
-      errors.push("categoryId får inte vara tomt.");
-    } else {
-      value.categoryId = body.categoryId.trim();
-    }
+  if (body.categoryId !== undefined && !isNonEmptyString(body.categoryId)) {
+    errors.push("categoryId får inte vara tomt.");
   }
-
   if (body.priceCents !== undefined) {
-    if (typeof body.priceCents !== "number" || !Number.isInteger(body.priceCents) || body.priceCents < 0) {
-      errors.push("priceCents måste vara ett heltal >= 0 (öre).");
-    } else {
-      value.priceCents = body.priceCents;
+    if (typeof body.priceCents !== "number" || !Number.isInteger(body.priceCents) || body.priceCents <= 0) {
+      errors.push("priceCents måste vara ett positivt heltal (öre).");
+    }
+  }
+  if (body.description !== undefined && !isOptionalString(body.description)) {
+    errors.push("description måste vara sträng eller null.");
+  }
+  if (body.imageUrl !== undefined && !isOptionalString(body.imageUrl)) {
+    errors.push("imageUrl måste vara sträng eller null.");
+  }
+  if (body.inStock !== undefined && typeof body.inStock !== "boolean") {
+    errors.push("inStock måste vara boolean.");
+  }
+  if (body.stockQuantity !== undefined) {
+    if (
+      typeof body.stockQuantity !== "number" ||
+      !Number.isInteger(body.stockQuantity) ||
+      body.stockQuantity < 0
+    ) {
+      errors.push("stockQuantity måste vara ett icke-negativt heltal.");
     }
   }
 
-  if (body.description !== undefined) {
-    if (body.description !== null && typeof body.description !== "string") {
-      errors.push("description måste vara en sträng eller null.");
-    } else {
-      value.description =
-        body.description === null ? null : (body.description as string).trim() || null;
-    }
-  }
+  const occasions = validateOccasions(body.occasions, errors);
+  const variants = validateVariants(body.variants, errors);
 
-  if (body.imageUrl !== undefined) {
-    if (body.imageUrl !== null && typeof body.imageUrl !== "string") {
-      errors.push("imageUrl måste vara en sträng eller null.");
-    } else {
-      value.imageUrl =
-        body.imageUrl === null ? null : (body.imageUrl as string).trim() || null;
-    }
-  }
+  const hasAnyField =
+    body.name !== undefined ||
+    body.slug !== undefined ||
+    body.description !== undefined ||
+    body.priceCents !== undefined ||
+    body.imageUrl !== undefined ||
+    body.categoryId !== undefined ||
+    body.inStock !== undefined ||
+    body.stockQuantity !== undefined ||
+    body.occasions !== undefined ||
+    body.variants !== undefined;
 
-  const stock = parseStock(body, errors, "update");
-  if (stock.inStock !== undefined) {
-    value.inStock = stock.inStock;
-  }
-  if (stock.stockQuantity !== undefined) {
-    value.stockQuantity = stock.stockQuantity;
-  }
-
-  if (body.occasions !== undefined) {
-    value.occasions = parseOccasions(body.occasions, errors);
-  }
-
-  if (Object.keys(value).length === 0 && errors.length === 0) {
-    errors.push("Minst ett fält måste uppdateras.");
+  if (!hasAnyField) {
+    errors.push("Minst ett fält måste skickas för uppdatering.");
   }
 
   if (errors.length > 0) {
     return { ok: false, errors };
   }
 
-  return { ok: true, value };
+  return {
+    ok: true,
+    value: {
+      name: typeof body.name === "string" ? body.name.trim() : undefined,
+      slug: typeof body.slug === "string" ? body.slug.trim() : undefined,
+      description:
+        typeof body.description === "string"
+          ? body.description
+          : body.description === null
+            ? null
+            : undefined,
+      priceCents: typeof body.priceCents === "number" ? body.priceCents : undefined,
+      imageUrl:
+        typeof body.imageUrl === "string" ? body.imageUrl : body.imageUrl === null ? null : undefined,
+      categoryId: typeof body.categoryId === "string" ? body.categoryId.trim() : undefined,
+      inStock: typeof body.inStock === "boolean" ? body.inStock : undefined,
+      stockQuantity: typeof body.stockQuantity === "number" ? body.stockQuantity : undefined,
+      occasions,
+      variants,
+    },
+  };
 }
-
-export { slugify };

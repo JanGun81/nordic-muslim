@@ -258,10 +258,10 @@ export function OrderWizard() {
         <section>
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-earth">{view.label}</h2>
           <div className="flex flex-wrap gap-2">
-            {view.options.map((value) => {
+            {view.options.map((option) => {
               const sample = products
                 .flatMap((p) => p.variants ?? [])
-                .find((v) => v[view.dimension] === value);
+                .find((v) => v[view.dimension] === option.value);
               const thumb =
                 view.dimension === "color" && sample
                   ? variantImageUrl(
@@ -269,11 +269,13 @@ export function OrderWizard() {
                       sample,
                     )
                   : null;
+              const soldOut = view.dimension === "size" && !option.available;
               return (
                 <button
-                  key={value}
+                  key={option.value}
                   type="button"
-                  onClick={() => apply(selectDimension(selection, view.dimension, value))}
+                  disabled={!option.available}
+                  onClick={() => apply(selectDimension(selection, view.dimension, option.value))}
                   className={`${choiceClass} flex w-24 flex-col items-center border-warm-200 bg-white hover:border-warm-300`}
                 >
                   {thumb ? (
@@ -281,7 +283,10 @@ export function OrderWizard() {
                       <Image src={thumb} alt="" fill className="object-contain" unoptimized />
                     </span>
                   ) : null}
-                  {value}
+                  {option.value}
+                  {soldOut ? (
+                    <span className="mt-0.5 text-xs font-normal text-ink-muted">slutsåld</span>
+                  ) : null}
                 </button>
               );
             })}

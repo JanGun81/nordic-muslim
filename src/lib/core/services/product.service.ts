@@ -4,12 +4,18 @@
  */
 
 import type { IProductRepository } from "@/lib/core/repositories/product.repository";
-import type { CreateProductInput, UpdateProductInput } from "@/lib/core/types/admin-product";
 import type { ProductWithCategory } from "@/lib/core/types/product";
+import type { CreateProductInput, UpdateProductInput } from "@/lib/core/types/product-write";
 
-export type ProductWriteResult =
-  | { ok: true; product: ProductWithCategory }
-  | { ok: false; errors: string[] };
+export class ProductServiceError extends Error {
+  constructor(
+    message: string,
+    readonly code: "NOT_FOUND" | "CONFLICT" | "INVALID" | "IN_USE",
+  ) {
+    super(message);
+    this.name = "ProductServiceError";
+  }
+}
 
 export class ProductService {
   constructor(private readonly productRepository: IProductRepository) {}
@@ -30,38 +36,59 @@ export class ProductService {
     return this.productRepository.findByCategoryId(categoryId);
   }
 
-  async createProduct(input: CreateProductInput): Promise<ProductWriteResult> {
+  async createProduct(input: CreateProductInput): Promise<ProductWithCategory> {
     const existing = await this.productRepository.findBySlug(input.slug);
     if (existing) {
-      return { ok: false, errors: [`Slug "${input.slug}" används redan.`] };
+      throw new ProductServiceError("Slug används redan.", "CONFLICT");
     }
-    try {
-      const product = await this.productRepository.create(input);
-      return { ok: true, product };
-    } catch {
-      return { ok: false, errors: ["Kunde inte skapa produkten (kontrollera categoryId)."] };
-    }
+    return this.productRepository.create(input);
   }
 
-  async updateProduct(id: string, input: UpdateProductInput): Promise<ProductWriteResult> {
+  async updateProduct(id: string, input: UpdateProductInput): Promise<ProductWithCategory> {
     if (input.slug) {
-      const existing = await this.productRepository.findBySlug(input.slug);
-      if (existing && existing.id !== id) {
-        return { ok: false, errors: [`Slug "${input.slug}" används redan.`] };
+      const bySlug = await this.productRepository.findBySlug(input.slug);
+      if (bySlug && bySlug.id !== id) {
+        throw new ProductServiceError("Slug används redan.", "CONFLICT");
       }
     }
-    const product = await this.productRepository.update(id, input);
-    if (!product) {
-      return { ok: false, errors: ["Produkten hittades inte."] };
+
+    try {
+      const updated = await this.productRepository.update(id, input);
+      if (!updated) {
+        throw new ProductServiceError("Produkten hittades inte.", "NOT_FOUND");
+      }
+      return updated;
+    } catch (error) {
+      if (error instanceof ProductServiceError) {
+        throw error;
+      }
+      throw error;
     }
-    return { ok: true, product };
   }
 
-  async deleteProduct(id: string): Promise<{ ok: true } | { ok: false; errors: string[] }> {
-    const deleted = await this.productRepository.delete(id);
-    if (!deleted) {
-      return { ok: false, errors: ["Produkten hittades inte eller kunde inte tas bort."] };
+  async deleteProduct(id: string): Promise<void> {
+    const existing = await this.productRepository.findById(id);
+    if (!existing) {
+      throw new ProductServiceError("Produkten hittades inte.", "NOT_FOUND");
     }
-    return { ok: true };
+
+    try {
+      const deleted = await this.productRepository.delete(id);
+      if (!deleted) {
+        throw new ProductServiceError("Produkten hittades inte.", "NOT_FOUND");
+      }
+    } catch (error) {
+      if (error instanceof ProductServiceError) {
+        throw error;
+      }
+      const message = error instanceof Error ? error.message : "";
+      if (/foreign key|Foreign key|order_item|OrderItem/i.test(message)) {
+        throw new ProductServiceError(
+          "Produkten kan inte tas bort eftersom den ingår i ordrar.",
+          "IN_USE",
+        );
+      }
+      throw error;
+    }
   }
 }

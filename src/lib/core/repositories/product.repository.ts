@@ -4,8 +4,8 @@
  * Byt implementation (t.ex. till Supabase eller annan ORM) utan att röra tjänsterna.
  */
 
-import type { CreateProductInput, UpdateProductInput } from "@/lib/core/types/admin-product";
 import type { ProductWithCategory } from "@/lib/core/types/product";
+import type { CreateProductInput, UpdateProductInput } from "@/lib/core/types/product-write";
 
 export interface IProductRepository {
   findAll(): Promise<ProductWithCategory[]>;

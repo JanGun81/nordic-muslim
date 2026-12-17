@@ -2,11 +2,8 @@
  * Repository-gränssnitt för tillfällen (wizard steg 1).
  */
 
-import type {
-  CreateOccasionInput,
-  Occasion,
-  UpdateOccasionInput,
-} from "@/lib/core/types/occasion";
+import type { Occasion } from "@/lib/core/types/occasion";
+import type { CreateOccasionInput, UpdateOccasionInput } from "@/lib/core/types/catalog-write";
 
 export interface IOccasionRepository {
   findAllOrdered(): Promise<Occasion[]>;

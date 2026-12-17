@@ -1,38 +1,50 @@
+/**
+ * API: admin lista + skapa nyheter.
+ */
+
 import { NextResponse } from "next/server";
-import { validateCreateNews } from "@/lib/api-contract/catalog";
-import type { AdminErrorBody, NewsPostsResponse } from "@/lib/api-contract/types";
+import { requireAdminSession } from "@/lib/admin-session";
+import { validateCreateNewsRequest } from "@/lib/api-contract/news";
 import { newsService } from "@/lib/core/services";
-import { toNewsDto } from "@/lib/news-dto";
-import { requireAdminSession } from "@/lib/require-admin";
+import { NewsServiceError } from "@/lib/core/services/news.service";
+import { toNewsPostDto } from "@/lib/news-dto";
 
 export async function GET() {
   const gate = await requireAdminSession();
   if (!gate.ok) {
-    return gate.response;
+    return NextResponse.json({ errors: gate.errors }, { status: gate.status });
   }
-  const posts = await newsService.listAll();
-  const response: NewsPostsResponse = { posts: posts.map(toNewsDto) };
-  return NextResponse.json(response);
+  const posts = await newsService.getAllNews();
+  return NextResponse.json({ posts: posts.map(toNewsPostDto) });
 }
 
 export async function POST(request: Request) {
   const gate = await requireAdminSession();
   if (!gate.ok) {
-    return gate.response;
+    return NextResponse.json({ errors: gate.errors }, { status: gate.status });
   }
+
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ errors: ["Ogiltig JSON."] } satisfies AdminErrorBody, { status: 400 });
+    return NextResponse.json({ errors: ["Ogiltig JSON."] }, { status: 400 });
   }
-  const validated = validateCreateNews(body);
-  if (!validated.ok) {
-    return NextResponse.json({ errors: validated.errors } satisfies AdminErrorBody, { status: 400 });
+
+  const parsed = validateCreateNewsRequest(body);
+  if (!parsed.ok) {
+    return NextResponse.json({ errors: parsed.errors }, { status: 400 });
   }
-  const result = await newsService.createPost(validated.value);
-  if (!result.ok) {
-    return NextResponse.json({ errors: result.errors } satisfies AdminErrorBody, { status: 400 });
+
+  try {
+    const post = await newsService.createNews(parsed.value);
+    return NextResponse.json({ post: toNewsPostDto(post) }, { status: 201 });
+  } catch (error) {
+    if (error instanceof NewsServiceError) {
+      const status = error.code === "CONFLICT" ? 409 : 400;
+      return NextResponse.json({ errors: [error.message] }, { status });
+    }
+    console.error("POST /api/admin/news:", error);
+    return NextResponse.json({ errors: ["Kunde inte skapa nyhet."] }, { status: 500 });
   }
-  return NextResponse.json({ post: toNewsDto(result.post) }, { status: 201 });
 }

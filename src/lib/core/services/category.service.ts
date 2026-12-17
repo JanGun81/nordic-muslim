@@ -1,13 +1,20 @@
 /**
- * Kategoritjänst – listar butikens produktkategorier för meny och filter.
+ * Kategoritjänst – listar och administrerar produktkategorier.
  */
 
 import type { ICategoryRepository } from "@/lib/core/repositories/category.repository";
-import type { Category, CreateCategoryInput, UpdateCategoryInput } from "@/lib/core/types/category";
+import type { Category } from "@/lib/core/types/category";
+import type { CreateCategoryInput, UpdateCategoryInput } from "@/lib/core/types/catalog-write";
 
-export type CategoryWriteResult =
-  | { ok: true; category: Category }
-  | { ok: false; errors: string[] };
+export class CategoryServiceError extends Error {
+  constructor(
+    message: string,
+    readonly code: "NOT_FOUND" | "CONFLICT" | "IN_USE",
+  ) {
+    super(message);
+    this.name = "CategoryServiceError";
+  }
+}
 
 export class CategoryService {
   constructor(private readonly categoryRepository: ICategoryRepository) {}
@@ -16,41 +23,61 @@ export class CategoryService {
     return this.categoryRepository.findAllOrderedByName();
   }
 
-  async createCategory(input: CreateCategoryInput): Promise<CategoryWriteResult> {
+  async getCategoryById(id: string): Promise<Category | null> {
+    return this.categoryRepository.findById(id);
+  }
+
+  async createCategory(input: CreateCategoryInput): Promise<Category> {
     const existing = await this.categoryRepository.findBySlug(input.slug);
     if (existing) {
-      return { ok: false, errors: [`Slug "${input.slug}" används redan.`] };
+      throw new CategoryServiceError("Slug används redan.", "CONFLICT");
     }
-    const category = await this.categoryRepository.create(input);
-    return { ok: true, category };
+    return this.categoryRepository.create(input);
   }
 
-  async updateCategory(id: string, input: UpdateCategoryInput): Promise<CategoryWriteResult> {
+  async updateCategory(id: string, input: UpdateCategoryInput): Promise<Category> {
     if (input.slug) {
-      const existing = await this.categoryRepository.findBySlug(input.slug);
-      if (existing && existing.id !== id) {
-        return { ok: false, errors: [`Slug "${input.slug}" används redan.`] };
+      const bySlug = await this.categoryRepository.findBySlug(input.slug);
+      if (bySlug && bySlug.id !== id) {
+        throw new CategoryServiceError("Slug används redan.", "CONFLICT");
       }
     }
-    const category = await this.categoryRepository.update(id, input);
-    if (!category) {
-      return { ok: false, errors: ["Kategorin hittades inte."] };
+    try {
+      const updated = await this.categoryRepository.update(id, input);
+      if (!updated) {
+        throw new CategoryServiceError("Kategorin hittades inte.", "NOT_FOUND");
+      }
+      return updated;
+    } catch (error) {
+      if (error instanceof CategoryServiceError) {
+        throw error;
+      }
+      throw error;
     }
-    return { ok: true, category };
   }
 
-  async deleteCategory(id: string): Promise<{ ok: true } | { ok: false; errors: string[] }> {
-    const count = await this.categoryRepository.countProducts(id);
-    if (count > 0) {
-      return {
-        ok: false,
-        errors: ["Kategorin har produkter. Flytta eller ta bort dem först."],
-      };
+  async deleteCategory(id: string): Promise<void> {
+    const existing = await this.categoryRepository.findById(id);
+    if (!existing) {
+      throw new CategoryServiceError("Kategorin hittades inte.", "NOT_FOUND");
     }
-    const deleted = await this.categoryRepository.delete(id);
-    if (!deleted) {
-      return { ok: false, errors: ["Kategorin hittades inte."] };
+    try {
+      const deleted = await this.categoryRepository.delete(id);
+      if (!deleted) {
+        throw new CategoryServiceError("Kategorin hittades inte.", "NOT_FOUND");
+      }
+    } catch (error) {
+      if (error instanceof CategoryServiceError) {
+        throw error;
+      }
+      const message = error instanceof Error ? error.message : "";
+      if (/foreign key|Foreign key|Product|product/i.test(message)) {
+        throw new CategoryServiceError(
+          "Kategorin kan inte tas bort eftersom den har produkter.",
+          "IN_USE",
+        );
+      }
+      throw error;
     }
-    return { ok: true };
   }
 }

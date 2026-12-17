@@ -4,9 +4,9 @@
  */
 
 import { prisma } from "@/lib/db";
-import type { CreateProductInput, UpdateProductInput } from "@/lib/core/types/admin-product";
 import type { IProductRepository } from "./product.repository";
 import type { ProductVariant, ProductWithCategory } from "@/lib/core/types/product";
+import type { CreateProductInput, UpdateProductInput } from "@/lib/core/types/product-write";
 
 const categorySelect = { id: true, name: true, slug: true } as const;
 
@@ -114,13 +114,27 @@ export class PrismaProductRepository implements IProductRepository {
       data: {
         name: input.name,
         slug: input.slug,
-        description: input.description,
+        description: input.description ?? null,
         priceCents: input.priceCents,
-        imageUrl: input.imageUrl,
+        imageUrl: input.imageUrl ?? null,
         categoryId: input.categoryId,
-        inStock: input.inStock,
-        stockQuantity: input.stockQuantity,
-        occasions: input.occasions,
+        inStock: input.inStock ?? true,
+        stockQuantity: input.stockQuantity ?? 0,
+        occasions: input.occasions ?? [],
+        variants: input.variants?.length
+          ? {
+              create: input.variants.map((v) => ({
+                style: v.style ?? null,
+                color: v.color ?? null,
+                size: v.size ?? null,
+                material: v.material ?? null,
+                sku: v.sku ?? null,
+                priceCents: v.priceCents ?? null,
+                imageUrl: v.imageUrl ?? null,
+                inStock: v.inStock ?? true,
+              })),
+            }
+          : undefined,
       },
       include: includeProduct,
     });
@@ -128,8 +142,32 @@ export class PrismaProductRepository implements IProductRepository {
   }
 
   async update(id: string, input: UpdateProductInput): Promise<ProductWithCategory | null> {
-    try {
-      const row = await prisma.product.update({
+    const existing = await prisma.product.findUnique({ where: { id } });
+    if (!existing) {
+      return null;
+    }
+
+    const row = await prisma.$transaction(async (tx) => {
+      if (input.variants !== undefined) {
+        await tx.productVariant.deleteMany({ where: { productId: id } });
+        if (input.variants.length > 0) {
+          await tx.productVariant.createMany({
+            data: input.variants.map((v) => ({
+              productId: id,
+              style: v.style ?? null,
+              color: v.color ?? null,
+              size: v.size ?? null,
+              material: v.material ?? null,
+              sku: v.sku ?? null,
+              priceCents: v.priceCents ?? null,
+              imageUrl: v.imageUrl ?? null,
+              inStock: v.inStock ?? true,
+            })),
+          });
+        }
+      }
+
+      return tx.product.update({
         where: { id },
         data: {
           ...(input.name !== undefined ? { name: input.name } : {}),
@@ -137,25 +175,26 @@ export class PrismaProductRepository implements IProductRepository {
           ...(input.description !== undefined ? { description: input.description } : {}),
           ...(input.priceCents !== undefined ? { priceCents: input.priceCents } : {}),
           ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
-          ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
+          ...(input.categoryId !== undefined
+            ? { category: { connect: { id: input.categoryId } } }
+            : {}),
           ...(input.inStock !== undefined ? { inStock: input.inStock } : {}),
           ...(input.stockQuantity !== undefined ? { stockQuantity: input.stockQuantity } : {}),
           ...(input.occasions !== undefined ? { occasions: input.occasions } : {}),
         },
         include: includeProduct,
       });
-      return mapRow(row);
-    } catch {
-      return null;
-    }
+    });
+
+    return mapRow(row);
   }
 
   async delete(id: string): Promise<boolean> {
-    try {
-      await prisma.product.delete({ where: { id } });
-      return true;
-    } catch {
+    const existing = await prisma.product.findUnique({ where: { id } });
+    if (!existing) {
       return false;
     }
+    await prisma.product.delete({ where: { id } });
+    return true;
   }
 }

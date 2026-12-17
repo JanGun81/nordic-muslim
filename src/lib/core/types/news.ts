@@ -1,27 +1,36 @@
 /**
- * Nyhet som visas på startsidan när den är publicerad.
+ * Domänmodell för nyhet.
  */
 
 export interface NewsPost {
   id: string;
   title: string;
   slug: string;
+  excerpt: string | null;
   body: string;
+  imageUrl: string | null;
   published: boolean;
+  publishedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
 
-export interface CreateNewsInput {
+export interface CreateNewsPostInput {
   title: string;
   slug: string;
+  excerpt?: string | null;
   body: string;
-  published: boolean;
+  imageUrl?: string | null;
+  published?: boolean;
+  publishedAt?: Date | null;
 }
 
-export interface UpdateNewsInput {
+export interface UpdateNewsPostInput {
   title?: string;
   slug?: string;
+  excerpt?: string | null;
   body?: string;
+  imageUrl?: string | null;
   published?: boolean;
+  publishedAt?: Date | null;
 }

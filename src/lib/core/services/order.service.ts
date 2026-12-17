@@ -62,16 +62,6 @@ export class OrderService {
         continue;
       }
 
-      if (
-        typeof product.stockQuantity === "number" &&
-        line.quantity > product.stockQuantity
-      ) {
-        errors.push(
-          `Det finns ${product.stockQuantity} st kvar av "${product.name}".`,
-        );
-        continue;
-      }
-
       const expectedPrice = variant?.priceCents ?? product.priceCents;
       if (line.unitPriceCents !== expectedPrice) {
         errors.push(

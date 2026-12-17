@@ -7,6 +7,7 @@ Levande backlogg för iterativ utveckling. Uppdateras löpande.
 - Prioritering: `P1` (högst), `P2`, `P3`.
 - Status: `todo`, `in progress`, `done`, `blocked`.
 - Testförst: varje post ska börja med tester (unit/API/E2E beroende på typ).
+- **Nya features → backlogg:** varje ny feature som byggs ska läggas till eller uppdateras i denna fil, även om den inte fanns här från början.
 - Branch:
   - `feature/...` för implementation
   - `test/...` för testarbete
@@ -25,17 +26,21 @@ Mål: komplett kundresa i webbappen – produkter, varukorg, beställning, betal
 
 Mål: skyddad yta där du kan sköta sortiment och ev. inlägg utan att röra kod. **Startas efter Epic A:s kärna** (orderflöde m.m. enligt din prioritering). Omfattning och uppdelning i mindre stories refinas löpande.
 
-Grovmalad backlogg för Epic B (ersätts eller bryts ned i mindre poster när du tar tag i epicken):
+**Epic B status (2026-12-13):** ADM-001–010 `done`. Epic B admin + nyheter är klar.
 
 | ID | Prioritet | Typ | Beskrivning | Tester först | Status |
 |----|-----------|-----|-------------|--------------|--------|
-| ADM-001 | P2 | Auth | Inloggning / session för admin-yta – Auth.js Credentials + `UserRole.ADMIN`, seed via `ADMIN_EMAIL`/`ADMIN_PASSWORD` | Unit + E2E | done |
-| ADM-002 | P2 | Admin UI | Grundläggande `/admin`-layout och navigation (`/admin`, `/admin/produkter`, `/admin/login`) | E2E | done |
-| ADM-003 | P2 | CRUD | Skapa/redigera/ta bort produkter via `/api/admin/products` + adminformulär (kategorier: välj befintliga; ingen kategori-CRUD än) | API + Unit + E2E | done |
-| ADM-004 | P3 | Innehåll | Nyhetsflöde på startsidan. Admin under `/admin/nyheter` skapar, redigerar och publicerar inlägg. | Unit | done |
-| ADM-005 | P2 | Admin | Redigera kategorier: skapa, byt namn/slug, ta bort om inga produkter hör dit (`/admin/kategorier`) | Unit | done |
-| ADM-006 | P2 | Admin | Redigera tillfällen i wizarden (`/admin/tillfallen`). Byte av slug följer med på produkterna. | Unit | done |
-| ADM-007 | P2 | Admin | Antal plagg på produkt i admin, i stället för bara ja/nej i lager. Beställning av fler än saldot stoppas. | Unit | done |
+| ADM-001 | P2 | Auth | **Inloggning/session för admin:** Auth.js (NextAuth v5) Credentials + JWT. `User`/`UserRole` i Prisma, `AdminAuthService`, middleware skyddar `/admin` och `/api/admin`. Seed via `ADMIN_EMAIL`/`ADMIN_PASSWORD`. | Unit + E2E | done |
+| ADM-002 | P2 | Admin UI | **`/admin`-layout och navigation:** översikt, Produkter, Kategorier, Tillfällen, Logga ut, Till butiken. Login på `/admin/login`. Butikens kategorirail döljs. **Ingen publik Admin-länk** – ytan nås via bokmärkt `/admin`. `robots.txt` + `noindex`. | E2E | done |
+| ADM-003 | P2 | CRUD | **Produkt-CRUD:** `create`/`update`/`delete` via repository+service, `POST/PATCH/DELETE /api/admin/products`, formulär under `/admin/produkter`. Tillfällen som kryssrutor från katalog. | API + Unit + E2E | done |
+| ADM-004 | P2 | Innehåll | **Nyheter:** `NewsPost` CRUD i admin (`/admin/nyheter`), publik `/nyheter` + detalj, meny-länk, 3 senaste på startsida. Titel/slug/ingress/brödtext/bild/publicerad. Startsidan visar miniatyrbild och en linje mellan nyheterna. | Unit + E2E | done |
+| ADM-005 | P2 | Admin UX | **Automatisk slug:** produkt-/kategori-/tillfälle-namn genererar slug (`slugFromName`); slug-fält dolt; förhandsvisning av webbadress. | Unit + E2E | done |
+| ADM-006 | P2 | CRUD | **Kategori-CRUD:** admin-API `/api/admin/categories`, sidor `/admin/kategorier`, översiktslänk “Hantera kategorier”. | API + Unit + E2E | done |
+| ADM-007 | P2 | CRUD | **Tillfälle-CRUD:** admin-API `/api/admin/occasions`, sidor `/admin/tillfallen`, översiktslänk “Hantera tillfällen”. | API + Unit + E2E | done |
+| ADM-008 | P2 | Admin UX | **Bildval:** bibliotek `GET /api/admin/images` (filer under `public/images`), plus uppladdning `POST /api/admin/uploads` → `uploads/`. `accept=image/*`. Manuell URL valfritt. | Unit + E2E | done |
+| ADM-009 | P2 | Admin UX | **Antal (lager):** `stockQuantity` på produkt; syns/redigeras i adminlista + formulär; **inte** i publikt API/`ProductDto`. | Unit + E2E | done |
+| ADM-010 | P2 | Test | **E2E-städa testdata:** admin-E2E tar bort skapade poster i testet; Playwright `globalTeardown` rensar kvarvarande `E2E `/`e2e-`-prefix i DB. | E2E | done |
+| EA-021 | P2 | UX | **Guiden «Hitta din look»:** rubriken ersätter «Steg för steg». Wizarden har ett eget steg **Storlek**. Flera storlekar på plagget visas som val. Bara storlekar i lager går att välja; övriga är utgråade med «slutsåld». | Unit + E2E | done |
 
 ## Nuvarande iteration
 
@@ -76,8 +81,12 @@ Fokus efter P1-orderflödet: produktvyer **och** beställningswizarden på `/bes
 |----|-----------|-----|-------------|--------------|--------|
 | EA-009 | P3 | PWA | **`public/icon-192.png` och `public/icon-512.png`** (espresso/guld “NM”-ikon, maskable-säker zon). Genereras med `node scripts/generate-pwa-icons.mjs`. Refereras från `manifest.json`. | N/A | done |
 | EA-010 | P2 | Payments | PayPal Checkout och Swish Handel i kassan. Order stannar `PENDING` tills capture/callback sätter `PAID`. Kräver `PAYPAL_*` respektive Swish-nummer, certifikat och `APP_URL` på https. | Unit | done |
-| EA-011 | P3 | Auth | **Förstudie inloggning/orderhistorik** – se `docs/AUTH-FORSTUDIE.md`. Rekommenderar Auth.js + magic link, `User`↔`Order`, gästkassa kvar; implementation i senare AUTH-stories (Unit + E2E där). | N/A (förstudie) | done |
+| EA-011 | P3 | Auth | **Förstudie inloggning/orderhistorik** – se `docs/AUTH-FORSTUDIE.md` (klar). **Beslut 2026-12-13:** kundkonto / kundinloggning byggs **inte** (ev. aldrig) – gästkassa + ordermail räcker; undvik kontoansvar vid intrång. Admin-auth (ADM-001) påverkas inte. | N/A (förstudie) | done |
 | EA-019 | P3 | Mail | **Lokal testmail (steg före skarp mailserver).** Mailpit via `docker compose`: SMTP på port 1025, webbinkorg på http://localhost:8025. Butiken pekar dit med `SMTP_HOST`, `SMTP_PORT` och `MAIL_FROM`. Bekräftelsen syns i inkorgen och lämnar inte maskinen. Utan de variablerna sparas texten i `mail-outbox/`. | Manuell | done |
+
+## Medvetna icke-mål
+
+- **Kundkonto / orderhistorik-inloggning:** nej tills vidare (kanske aldrig). Kassan förblir gästflöde. Motivering: minska yta för kontokapning och ansvar om kundkonton komprometteras. Admin-inloggning (Epic B) är separat och behålls.
 
 ## Epic C – Skarp drift
 

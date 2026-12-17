@@ -4,7 +4,8 @@
 
 import { prisma } from "@/lib/db";
 import type { IOccasionRepository } from "./occasion.repository";
-import type { CreateOccasionInput, Occasion, UpdateOccasionInput } from "@/lib/core/types/occasion";
+import type { Occasion } from "@/lib/core/types/occasion";
+import type { CreateOccasionInput, UpdateOccasionInput } from "@/lib/core/types/catalog-write";
 
 function mapRow(row: {
   id: string;
@@ -45,42 +46,40 @@ export class PrismaOccasionRepository implements IOccasionRepository {
   }
 
   async create(input: CreateOccasionInput): Promise<Occasion> {
-    const row = await prisma.occasion.create({ data: input });
+    const row = await prisma.occasion.create({
+      data: {
+        name: input.name,
+        slug: input.slug,
+        sortOrder: input.sortOrder ?? 0,
+        imageUrl: input.imageUrl ?? null,
+      },
+    });
     return mapRow(row);
   }
 
   async update(id: string, input: UpdateOccasionInput): Promise<Occasion | null> {
-    const current = await prisma.occasion.findUnique({ where: { id } });
-    if (!current) {
+    const existing = await prisma.occasion.findUnique({ where: { id } });
+    if (!existing) {
       return null;
     }
-    try {
-      const row = await prisma.occasion.update({ where: { id }, data: input });
-      if (input.slug && input.slug !== current.slug) {
-        const products = await prisma.product.findMany({
-          where: { occasions: { has: current.slug } },
-        });
-        for (const product of products) {
-          await prisma.product.update({
-            where: { id: product.id },
-            data: {
-              occasions: product.occasions.map((slug) => (slug === current.slug ? input.slug! : slug)),
-            },
-          });
-        }
-      }
-      return mapRow(row);
-    } catch {
-      return null;
-    }
+    const row = await prisma.occasion.update({
+      where: { id },
+      data: {
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.slug !== undefined ? { slug: input.slug } : {}),
+        ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
+        ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
+      },
+    });
+    return mapRow(row);
   }
 
   async delete(id: string): Promise<boolean> {
-    try {
-      await prisma.occasion.delete({ where: { id } });
-      return true;
-    } catch {
+    const existing = await prisma.occasion.findUnique({ where: { id } });
+    if (!existing) {
       return false;
     }
+    await prisma.occasion.delete({ where: { id } });
+    return true;
   }
 }

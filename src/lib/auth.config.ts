@@ -1,5 +1,6 @@
 /**
- * Edge-säker Auth.js-konfiguration (utan Prisma) – används av middleware.
+ * Edge-säker Auth.js-konfiguration (används av middleware).
+ * Credentials/Prisma ligger i auth.ts – inte här.
  */
 
 import type { NextAuthConfig } from "next-auth";
@@ -12,27 +13,26 @@ export const authConfig = {
   },
   callbacks: {
     authorized({ auth, request }) {
-      const { pathname } = request.nextUrl;
-      if (pathname.startsWith("/admin/login")) {
+      const path = request.nextUrl.pathname;
+      const isLogin = path === "/admin/login" || path.startsWith("/admin/login/");
+      const isAdminArea = path.startsWith("/admin") && !isLogin;
+      const isAdminApi = path.startsWith("/api/admin");
+      if (!isAdminArea && !isAdminApi) {
         return true;
       }
-      if (pathname.startsWith("/admin")) {
-        return auth?.user?.role === "ADMIN";
-      }
-      return true;
+      return auth?.user?.role === "ADMIN";
     },
-    async jwt({ token, user }) {
+    jwt({ token, user }) {
       if (user) {
         token.id = user.id;
         token.role = user.role ?? "CUSTOMER";
       }
       return token;
     },
-    async session({ session, token }) {
+    session({ session, token }) {
       if (session.user) {
-        session.user.id = (token.id as string) ?? "";
-        session.user.role = (token.role as string) ?? "CUSTOMER";
-        session.user.email = token.email ?? session.user.email ?? "";
+        session.user.id = typeof token.id === "string" ? token.id : "";
+        session.user.role = token.role === "ADMIN" ? "ADMIN" : "CUSTOMER";
       }
       return session;
     },

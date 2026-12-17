@@ -14,6 +14,7 @@ const baseProduct: ProductWithCategory = {
   imageUrl: null,
   categoryId: "cat-1",
   inStock: true,
+  stockQuantity: 4,
   occasions: [],
   createdAt: new Date("2025-01-01"),
   updatedAt: new Date("2025-01-01"),
@@ -207,23 +208,6 @@ describe("OrderService", () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.errors.join(" ")).toMatch(/varianten hittades inte/i);
-    expect(orderRepo.create).not.toHaveBeenCalled();
-  });
-
-  it("createOrder underkänner fler plagg än lagersaldot", async () => {
-    const { productRepo, orderRepo } = createMocks({
-      product: { stockQuantity: 1, inStock: true },
-    });
-    const service = new OrderService(productRepo, orderRepo);
-
-    const result = await service.createOrder({
-      ...validInput,
-      items: [{ productId: "p1", quantity: 2, unitPriceCents: 29900 }],
-    });
-
-    expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.errors.join(" ")).toMatch(/1 st kvar/i);
     expect(orderRepo.create).not.toHaveBeenCalled();
   });
 

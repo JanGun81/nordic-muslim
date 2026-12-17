@@ -1,14 +1,19 @@
+/**
+ * API: admin kategorilista + skapa kategori.
+ */
+
 import { NextResponse } from "next/server";
-import { validateCreateCategory } from "@/lib/api-contract/catalog";
-import type { AdminErrorBody } from "@/lib/api-contract/types";
+import { requireAdminSession } from "@/lib/admin-session";
+import { validateCreateCategoryRequest } from "@/lib/api-contract/catalog";
 import { categoryService } from "@/lib/core/services";
-import { requireAdminSession } from "@/lib/require-admin";
+import { CategoryServiceError } from "@/lib/core/services/category.service";
 
 export async function GET() {
   const gate = await requireAdminSession();
   if (!gate.ok) {
-    return gate.response;
+    return NextResponse.json({ errors: gate.errors }, { status: gate.status });
   }
+
   const categories = await categoryService.getAllCategories();
   return NextResponse.json({ categories });
 }
@@ -16,21 +21,30 @@ export async function GET() {
 export async function POST(request: Request) {
   const gate = await requireAdminSession();
   if (!gate.ok) {
-    return gate.response;
+    return NextResponse.json({ errors: gate.errors }, { status: gate.status });
   }
+
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ errors: ["Ogiltig JSON."] } satisfies AdminErrorBody, { status: 400 });
+    return NextResponse.json({ errors: ["Ogiltig JSON."] }, { status: 400 });
   }
-  const validated = validateCreateCategory(body);
-  if (!validated.ok) {
-    return NextResponse.json({ errors: validated.errors } satisfies AdminErrorBody, { status: 400 });
+
+  const parsed = validateCreateCategoryRequest(body);
+  if (!parsed.ok) {
+    return NextResponse.json({ errors: parsed.errors }, { status: 400 });
   }
-  const result = await categoryService.createCategory(validated.value);
-  if (!result.ok) {
-    return NextResponse.json({ errors: result.errors } satisfies AdminErrorBody, { status: 400 });
+
+  try {
+    const category = await categoryService.createCategory(parsed.value);
+    return NextResponse.json({ category }, { status: 201 });
+  } catch (error) {
+    if (error instanceof CategoryServiceError) {
+      const status = error.code === "CONFLICT" ? 409 : 400;
+      return NextResponse.json({ errors: [error.message] }, { status });
+    }
+    console.error("POST /api/admin/categories:", error);
+    return NextResponse.json({ errors: ["Kunde inte skapa kategori."] }, { status: 500 });
   }
-  return NextResponse.json({ category: result.category }, { status: 201 });
 }

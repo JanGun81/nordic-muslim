@@ -1,49 +1,60 @@
 import { describe, expect, it, vi } from "vitest";
-import { NewsService } from "@/lib/core/services/news.service";
+import { NewsService, NewsServiceError } from "@/lib/core/services/news.service";
 import type { INewsRepository } from "@/lib/core/repositories/news.repository";
 import type { NewsPost } from "@/lib/core/types/news";
 
-const post: NewsPost = {
+const sample: NewsPost = {
   id: "n1",
-  title: "Välkommen",
-  slug: "valkommen",
-  body: "Butiken är öppen.",
+  title: "Hej",
+  slug: "hej",
+  excerpt: "kort",
+  body: "lång text",
+  imageUrl: null,
   published: true,
-  createdAt: new Date("2026-12-14"),
-  updatedAt: new Date("2026-12-14"),
+  publishedAt: new Date("2026-01-01"),
+  createdAt: new Date("2026-01-01"),
+  updatedAt: new Date("2026-01-01"),
 };
 
-function repo(): INewsRepository {
+function mockRepo(overrides?: Partial<INewsRepository>): INewsRepository {
   return {
-    findPublished: vi.fn().mockResolvedValue([post]),
-    findAll: vi.fn(),
+    findAll: vi.fn().mockResolvedValue([sample]),
+    findPublished: vi.fn().mockResolvedValue([sample]),
+    findById: vi.fn().mockResolvedValue(sample),
     findBySlug: vi.fn().mockResolvedValue(null),
-    create: vi.fn(),
-    update: vi.fn(),
-    delete: vi.fn(),
+    create: vi.fn().mockResolvedValue(sample),
+    update: vi.fn().mockResolvedValue(sample),
+    delete: vi.fn().mockResolvedValue(true),
+    ...overrides,
   };
 }
 
 describe("NewsService", () => {
-  it("listPublished läser bara publicerade rader från repository", async () => {
-    const news = repo();
-    const service = new NewsService(news);
-    const result = await service.listPublished();
-    expect(news.findPublished).toHaveBeenCalledTimes(1);
-    expect(result).toEqual([post]);
-  });
-
-  it("createPost avvisar upptagen slug", async () => {
-    const news = repo();
-    vi.mocked(news.findBySlug).mockResolvedValue(post);
-    const service = new NewsService(news);
-    const result = await service.createPost({
-      title: "Annan",
-      slug: "valkommen",
-      body: "Text",
+  it("skapar nyhet", async () => {
+    const repo = mockRepo();
+    const service = new NewsService(repo);
+    const created = await service.createNews({
+      title: "Hej",
+      slug: "hej",
+      body: "lång text",
       published: true,
     });
-    expect(result.ok).toBe(false);
-    expect(news.create).not.toHaveBeenCalled();
+    expect(created.slug).toBe("hej");
+    expect(repo.create).toHaveBeenCalled();
+  });
+
+  it("avvisar dubbel slug", async () => {
+    const repo = mockRepo({ findBySlug: vi.fn().mockResolvedValue(sample) });
+    const service = new NewsService(repo);
+    await expect(
+      service.createNews({ title: "Hej", slug: "hej", body: "x" }),
+    ).rejects.toBeInstanceOf(NewsServiceError);
+  });
+
+  it("returnerar endast publicerad via slug", async () => {
+    const draft = { ...sample, published: false };
+    const repo = mockRepo({ findBySlug: vi.fn().mockResolvedValue(draft) });
+    const service = new NewsService(repo);
+    await expect(service.getPublishedBySlug("hej")).resolves.toBeNull();
   });
 });

@@ -35,6 +35,8 @@ test.describe("Steg-för-steg-beställning", () => {
     await page.getByRole("button", { name: /^vardag$/i }).click();
     await expect(page.getByRole("heading", { name: /^färg$/i })).toBeVisible();
     await page.getByRole("button", { name: /^brun$/i }).click();
+    await expect(page.getByRole("heading", { name: /^storlek$/i })).toBeVisible();
+    await page.getByRole("button", { name: /^54-58$/i }).click();
 
     await expect(page.getByRole("heading", { name: /abaya malaysian/i })).toBeVisible();
     await expect(page.getByRole("button", { name: /förstora/i })).toBeVisible();

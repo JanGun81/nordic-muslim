@@ -1,40 +1,43 @@
-/**
- * Unit-tester för admin produkt-API-validering.
- */
-
-import { describe, expect, it } from "vitest";
-import { validateCreateProductRequest, validateUpdateProductRequest } from "@/lib/api-contract/product";
+import { describe, it, expect } from "vitest";
+import {
+  validateCreateProductRequest,
+  validateUpdateProductRequest,
+} from "@/lib/api-contract/product";
 
 describe("validateCreateProductRequest", () => {
-  it("godkänner giltig produkt och härleder slug från name", () => {
+  it("accepterar giltig produkt", () => {
     const result = validateCreateProductRequest({
-      name: "Ny Dirac",
+      name: "Dirac fest",
+      slug: "dirac-fest",
       categoryId: "cat-1",
-      priceCents: 45000,
+      priceCents: 49900,
+      description: "Fin",
+      inStock: true,
+      occasions: ["festligt"],
     });
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value.slug).toBe("ny-dirac");
-      expect(result.value.inStock).toBe(true);
-      expect(result.value.occasions).toEqual([]);
+      expect(result.value.slug).toBe("dirac-fest");
+      expect(result.value.priceCents).toBe(49900);
     }
   });
 
-  it("avvisar saknade fält", () => {
+  it("kräver name, slug, categoryId och priceCents", () => {
     const result = validateCreateProductRequest({});
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.errors.some((e) => e.includes("name"))).toBe(true);
-      expect(result.errors.some((e) => e.includes("categoryId"))).toBe(true);
-      expect(result.errors.some((e) => e.includes("priceCents"))).toBe(true);
+      expect(result.errors.join(" ")).toMatch(/name/);
+      expect(result.errors.join(" ")).toMatch(/slug/);
+      expect(result.errors.join(" ")).toMatch(/categoryId/);
+      expect(result.errors.join(" ")).toMatch(/priceCents/);
     }
   });
 
   it("avvisar ogiltig slug", () => {
     const result = validateCreateProductRequest({
-      name: "Test",
-      slug: "Bad Slug!",
-      categoryId: "cat-1",
+      name: "X",
+      slug: "Ogiltig Slug!",
+      categoryId: "c1",
       priceCents: 100,
     });
     expect(result.ok).toBe(false);
@@ -47,12 +50,22 @@ describe("validateUpdateProductRequest", () => {
     expect(result.ok).toBe(false);
   });
 
-  it("godkänner partiell uppdatering", () => {
-    const result = validateUpdateProductRequest({ name: "Uppdaterad", priceCents: 12000 });
+  it("accepterar partiell uppdatering", () => {
+    const result = validateUpdateProductRequest({ name: "Nytt namn", inStock: false });
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value.name).toBe("Uppdaterad");
-      expect(result.value.priceCents).toBe(12000);
+      expect(result.value.name).toBe("Nytt namn");
+      expect(result.value.inStock).toBe(false);
     }
+  });
+
+  it("accepterar stockQuantity och avvisar negativa värden", () => {
+    const ok = validateUpdateProductRequest({ stockQuantity: 12 });
+    expect(ok.ok).toBe(true);
+    if (ok.ok) {
+      expect(ok.value.stockQuantity).toBe(12);
+    }
+    const bad = validateUpdateProductRequest({ stockQuantity: -1 });
+    expect(bad.ok).toBe(false);
   });
 });

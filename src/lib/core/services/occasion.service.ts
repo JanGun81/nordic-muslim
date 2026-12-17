@@ -1,13 +1,20 @@
 /**
- * Tillfällestjänst – listar wizardens tillfällen så de kan läggas till/tas bort i data.
+ * Tillfällestjänst – listar och administrerar wizardens tillfällen.
  */
 
 import type { IOccasionRepository } from "@/lib/core/repositories/occasion.repository";
-import type { CreateOccasionInput, Occasion, UpdateOccasionInput } from "@/lib/core/types/occasion";
+import type { Occasion } from "@/lib/core/types/occasion";
+import type { CreateOccasionInput, UpdateOccasionInput } from "@/lib/core/types/catalog-write";
 
-export type OccasionWriteResult =
-  | { ok: true; occasion: Occasion }
-  | { ok: false; errors: string[] };
+export class OccasionServiceError extends Error {
+  constructor(
+    message: string,
+    readonly code: "NOT_FOUND" | "CONFLICT",
+  ) {
+    super(message);
+    this.name = "OccasionServiceError";
+  }
+}
 
 export class OccasionService {
   constructor(private readonly occasionRepository: IOccasionRepository) {}
@@ -16,34 +23,40 @@ export class OccasionService {
     return this.occasionRepository.findAllOrdered();
   }
 
-  async createOccasion(input: CreateOccasionInput): Promise<OccasionWriteResult> {
+  async getOccasionById(id: string): Promise<Occasion | null> {
+    return this.occasionRepository.findById(id);
+  }
+
+  async createOccasion(input: CreateOccasionInput): Promise<Occasion> {
     const existing = await this.occasionRepository.findBySlug(input.slug);
     if (existing) {
-      return { ok: false, errors: [`Slug "${input.slug}" används redan.`] };
+      throw new OccasionServiceError("Slug används redan.", "CONFLICT");
     }
-    const occasion = await this.occasionRepository.create(input);
-    return { ok: true, occasion };
+    return this.occasionRepository.create(input);
   }
 
-  async updateOccasion(id: string, input: UpdateOccasionInput): Promise<OccasionWriteResult> {
+  async updateOccasion(id: string, input: UpdateOccasionInput): Promise<Occasion> {
     if (input.slug) {
-      const existing = await this.occasionRepository.findBySlug(input.slug);
-      if (existing && existing.id !== id) {
-        return { ok: false, errors: [`Slug "${input.slug}" används redan.`] };
+      const bySlug = await this.occasionRepository.findBySlug(input.slug);
+      if (bySlug && bySlug.id !== id) {
+        throw new OccasionServiceError("Slug används redan.", "CONFLICT");
       }
     }
-    const occasion = await this.occasionRepository.update(id, input);
-    if (!occasion) {
-      return { ok: false, errors: ["Tillfället hittades inte."] };
+    const updated = await this.occasionRepository.update(id, input);
+    if (!updated) {
+      throw new OccasionServiceError("Tillfället hittades inte.", "NOT_FOUND");
     }
-    return { ok: true, occasion };
+    return updated;
   }
 
-  async deleteOccasion(id: string): Promise<{ ok: true } | { ok: false; errors: string[] }> {
+  async deleteOccasion(id: string): Promise<void> {
+    const existing = await this.occasionRepository.findById(id);
+    if (!existing) {
+      throw new OccasionServiceError("Tillfället hittades inte.", "NOT_FOUND");
+    }
     const deleted = await this.occasionRepository.delete(id);
     if (!deleted) {
-      return { ok: false, errors: ["Tillfället hittades inte."] };
+      throw new OccasionServiceError("Tillfället hittades inte.", "NOT_FOUND");
     }
-    return { ok: true };
   }
 }

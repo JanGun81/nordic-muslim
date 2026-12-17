@@ -27,6 +27,7 @@ const products = [
     priceCents: 60000,
     categorySlug: "klanningar",
     imageUrl: "/images/abaya_brun.jpg",
+    stockQuantity: 12,
     occasions: ["vardag"],
     variants: [
       { color: "Brun", size: "54-58", imageUrl: "/images/abaya_brun.jpg" },
@@ -41,6 +42,7 @@ const products = [
     priceCents: 60000,
     categorySlug: "klanningar",
     imageUrl: "/images/abaya_beige_dekor.jpg",
+    stockQuantity: 8,
     occasions: ["festligt"],
     variants: [
       { color: "Beige", size: "54-58", imageUrl: "/images/abaya_beige_dekor.jpg" },
@@ -54,6 +56,7 @@ const products = [
     priceCents: 60000,
     categorySlug: "klanningar",
     imageUrl: "/images/abaya_green_blomst_dekor.jpg",
+    stockQuantity: 5,
     occasions: ["festligt", "natt"],
     variants: [
       { color: "Grön", size: "54-58", imageUrl: "/images/abaya_green_blomst_dekor.jpg" },
@@ -89,6 +92,7 @@ async function main() {
         priceCents: p.priceCents,
         imageUrl: p.imageUrl,
         categoryId: cat.id,
+        stockQuantity: p.stockQuantity ?? 0,
         occasions: p.occasions,
       },
       update: {
@@ -97,6 +101,7 @@ async function main() {
         priceCents: p.priceCents,
         imageUrl: p.imageUrl,
         categoryId: cat.id,
+        stockQuantity: p.stockQuantity ?? 0,
         occasions: p.occasions,
       },
     });
@@ -112,47 +117,50 @@ async function main() {
       });
     }
   }
-  const adminEmail = (process.env.ADMIN_EMAIL || "admin@nordicmuslim.local").trim().toLowerCase();
-  const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
-  const passwordHash = await bcrypt.hash(adminPassword, 10);
-  await prisma.user.upsert({
-    where: { email: adminEmail },
+  const adminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || "";
+  if (adminEmail && adminPassword) {
+    const passwordHash = await bcrypt.hash(adminPassword, 10);
+    await prisma.user.upsert({
+      where: { email: adminEmail },
+      create: {
+        email: adminEmail,
+        name: process.env.ADMIN_NAME || "Admin",
+        passwordHash,
+        role: "ADMIN",
+      },
+      update: {
+        name: process.env.ADMIN_NAME || "Admin",
+        passwordHash,
+        role: "ADMIN",
+      },
+    });
+    console.log(`Admin-användare seedad: ${adminEmail}`);
+  } else {
+    console.log("ADMIN_EMAIL/ADMIN_PASSWORD saknas – hoppar över admin-seed.");
+  }
+
+  await prisma.newsPost.upsert({
+    where: { slug: "valkommen-till-nordic-muslim" },
     create: {
-      email: adminEmail,
-      name: "Admin",
-      role: "ADMIN",
-      passwordHash,
+      title: "Välkommen till Nordic Muslim",
+      slug: "valkommen-till-nordic-muslim",
+      excerpt: "Butiken tar form – baati, dirac och mer för vardag och fest.",
+      body: "Vi bygger upp sortimentet steg för steg. Här delar vi nyheter om nya plagg, öppettider och tips.\n\nTack för att du tittar förbi.",
+      imageUrl: "/images/nm3.png",
+      published: true,
+      publishedAt: new Date(),
     },
     update: {
-      role: "ADMIN",
-      passwordHash,
-      name: "Admin",
+      title: "Välkommen till Nordic Muslim",
+      excerpt: "Butiken tar form – baati, dirac och mer för vardag och fest.",
+      body: "Vi bygger upp sortimentet steg för steg. Här delar vi nyheter om nya plagg, öppettider och tips.\n\nTack för att du tittar förbi.",
+      imageUrl: "/images/nm3.png",
+      published: true,
     },
   });
 
-  const news = [
-    {
-      slug: "valkommen",
-      title: "Välkommen till Nordic Muslim",
-      body: "Butiken är öppen för beställning. Bläddra i sortimentet eller gå steg för steg via beställningsguiden.",
-    },
-    {
-      slug: "nya-plagg",
-      title: "Fler plagg är på väg",
-      body: "Vi fyller på med baati, dirac, macwiis, khamis och klänningar. Håll utkik här på startsidan.",
-    },
-  ];
-  for (const post of news) {
-    await prisma.newsPost.upsert({
-      where: { slug: post.slug },
-      create: { ...post, published: true },
-      update: { title: post.title, body: post.body, published: true },
-    });
-  }
-
-  console.log(
-    `Seed klar: kategorier, tillfällen, 3 abayas, färgvarianter, nyheter och admin (${adminEmail}).`,
-  );
+  console.log("Seed klar: kategorier, tillfällen, 3 abayas, färgvarianter, nyhet och ev. admin.");
 }
 
 main()

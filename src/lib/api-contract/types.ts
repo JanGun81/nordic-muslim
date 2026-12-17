@@ -31,12 +31,24 @@ export interface ProductDto {
   categoryId: string;
   category: ProductCategoryDto;
   inStock: boolean;
-  stockQuantity?: number;
   createdAt: string; // ISO
   updatedAt: string;
   variants?: ProductVariantDto[];
   /** Tillfällen för wizarden – sluggar som matchar Occasion.slug. */
   occasions?: string[];
+}
+
+/** Admin-produkt – inkluderar lagerantal som aldrig exponeras publikt. */
+export interface AdminProductDto extends ProductDto {
+  stockQuantity: number;
+}
+
+export interface AdminProductResponse {
+  product: AdminProductDto | null;
+}
+
+export interface AdminProductsResponse {
+  products: AdminProductDto[];
 }
 
 /** GET /api/occasions – katalog av tillfällen för wizard steg 1. */
@@ -98,23 +110,4 @@ export interface CreateOrderResponse {
 /** POST /api/orders – validerings- eller affärsfel. */
 export interface CreateOrderErrorBody {
   errors: string[];
-}
-
-/** Admin produkt-CRUD – gemensam felform. */
-export interface AdminErrorBody {
-  errors: string[];
-}
-
-export interface NewsPostDto {
-  id: string;
-  title: string;
-  slug: string;
-  body: string;
-  published: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface NewsPostsResponse {
-  posts: NewsPostDto[];
 }

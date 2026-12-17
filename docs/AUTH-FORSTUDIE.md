@@ -1,7 +1,8 @@
 # Förstudie: inloggning och orderhistorik (EA-011)
 
 **Status:** klar som förstudie (ingen auth-kod i denna ticket).  
-**Omfattning:** kundkonto + egen orderhistorik. Admin-inloggning hör till Epic B (`ADM-001`) och hålls separat.
+**Beslut 2026-12-13:** kundkonto / kundinloggning **implementeras inte** tills vidare (kanske aldrig). Gästkassa + orderbekräftelse via e-post räcker. Motivering: undvik kontoansvar om kundkonton skulle kapats. Dokumentet behålls som historik om behovet skulle återkomma.  
+**Omfattning (förstudien):** kundkonto + egen orderhistorik. Admin-inloggning hör till Epic B (`ADM-001`) och hålls separat.
 
 ## Nuvarande läge
 
