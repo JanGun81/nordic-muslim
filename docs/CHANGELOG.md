@@ -2,6 +2,12 @@
 
 Kort logg över relevanta produkt-/varumärkes- och UI-ändringar (ej full git-historik).
 
+## 2026-12-13
+
+### Produktbeslut
+
+- **Inget kundkonto:** kassan förblir gästflöde. Kundinloggning/orderhistorik byggs inte (ev. aldrig) – minska kontoansvar vid intrång. Admin-auth oförändrad. Se `docs/BACKLOG.md` (icke-mål) och `docs/AUTH-FORSTUDIE.md`.
+
 ## 2026-12-06
 
 ### Epic B – Admin (ADM-001–003)
