@@ -90,11 +90,14 @@ Fokus efter P1-orderflödet: produktvyer **och** beställningswizarden på `/bes
 
 ## Epic C – Skarp drift
 
-Mål: det som krävs när butiken lämnar den lokala testmaskinen. Hör inte till adminytan i Epic B. Butiken ska stå på en liten alltid-på-server, eftersom Swish behöver en publik https-adress som svarar direkt. Ordermailet är en separat tjänst.
+Mål: det som krävs när butiken lämnar den lokala testmaskinen. Hör inte till adminytan i Epic B. Swish behöver en publik https-adress som svarar direkt. Ordermailet är en separat tjänst.
+
+**Epic C status (2026-12-19):** nästa driftsteg är testdeploy på Railway (EA-020) med Railways publika https-URL. Produktionshost och egen domän är ett senare beslut (EA-022). EA-018 Brevo är fortfarande `todo`.
 
 | ID | Prioritet | Typ | Beskrivning | Tester först | Status |
 |----|-----------|-----|-------------|--------------|--------|
-| EA-020 | P2 | Drift | **UpCloud i Stockholm**, alltid på, så Swish har en publik https-adress. Next.js och PostgreSQL på samma server. Minsta vettiga plan är 1 processor och 2 GB minne, cirka 100 kr/månad inklusive moms. 2 processorer och 4 GB ligger runt 180 kr. Svenskt bolag med egna hallar (GleSYS) kostar mer för samma sak, ungefär 250–370 kr. | Manuell | todo |
+| EA-020 | P2 | Drift | **Railway-testdeploy.** **Beslut 2026-12-19:** publicera butiken på railway.com för test. Railway ger en publik https-URL; egen domän krävs inte ännu. Produktionshost väljs inte i den här posten. | Manuell | todo |
+| EA-022 | P3 | Drift | **Produktionshost och domän (senare beslut).** Inte nuvarande nästa steg. Möjligt val är **UpCloud i Stockholm**, alltid på, Next.js och PostgreSQL på samma server. Minsta vettiga plan är 1 processor och 2 GB minne, cirka 100 kr/månad inklusive moms. 2 processorer och 4 GB ligger runt 180 kr. Svenskt bolag med egna hallar (GleSYS) kostar mer för samma sak, ungefär 250–370 kr. Annan produktionshost kan väljas. Egen domän kan vänta tills dess. | Manuell | todo |
 | EA-018 | P3 | Mail | **Brevo för orderbekräftelse i skarpt läge.** Gratis SMTP, 300 mejl per dygn, servrar i EU. Avsändare är butikens egen domän med SPF och DKIM. Test och produktion är två konton eller två avsändare hos samma leverantör. Lokal test är EA-019 (Mailpit), inte den här posten. | Manuell | todo |
 
 ## Definition of Done (DoD)
