@@ -149,6 +149,6 @@ Kör: `npm run test` respektive `npm run test:e2e` (kräver `npx playwright inst
 1. **ADM-004** – blogg/sidtexter när scope bestäms.
 2. **Kategori-CRUD** i admin (valfritt tillägg till ADM-003).
 3. **Kundauth** – enligt `docs/AUTH-FORSTUDIE.md` (separat från admin).
-4. **Epic C** – skarp drift (UpCloud, Brevo) – startas separat.
+4. **Epic C** – skarp drift, startas separat: **Railway-testdeploy nu** (EA-020, publik https-URL från Railway, ingen egen domän krävs ännu). Produktionshost och domän är ett senare beslut (EA-022). Brevo (EA-018) är fortfarande `todo`.
 
 Uppdatera denna fil när nya mappar eller lager tillkommer.

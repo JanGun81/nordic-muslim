@@ -2,6 +2,12 @@
 
 Kort logg över relevanta produkt-/varumärkes- och UI-ändringar (ej full git-historik).
 
+## 2026-12-19
+
+### Drift
+
+- **Railway för testdeploy:** nästa driftsteg är testhosting på railway.com. Butiken får en publik https-URL från Railway; egen domän krävs inte ännu. Produktionshost (t.ex. UpCloud i Stockholm) och domännamn är ett senare beslut. Se `docs/BACKLOG.md` (EA-020, EA-022). EA-018 Brevo oförändrad (`todo`).
+
 ## 2026-12-13
 
 ### Produktbeslut
