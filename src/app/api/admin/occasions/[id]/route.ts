@@ -8,6 +8,8 @@ import { validateUpdateOccasionRequest } from "@/lib/api-contract/catalog";
 import { occasionService } from "@/lib/core/services";
 import { OccasionServiceError } from "@/lib/core/services/occasion.service";
 
+export const dynamic = "force-dynamic";
+
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, context: RouteContext) {

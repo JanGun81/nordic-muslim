@@ -6,6 +6,8 @@ import Link from "next/link";
 import { AdminCatalogDeleteButton } from "@/components/AdminCatalogDeleteButton";
 import { categoryService } from "@/lib/core/services";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminCategoriesPage() {
   const categories = await categoryService.getAllCategories();
 

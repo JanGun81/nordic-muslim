@@ -8,6 +8,8 @@ import { validateUpdateCategoryRequest } from "@/lib/api-contract/catalog";
 import { categoryService } from "@/lib/core/services";
 import { CategoryServiceError } from "@/lib/core/services/category.service";
 
+export const dynamic = "force-dynamic";
+
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, context: RouteContext) {

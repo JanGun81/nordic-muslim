@@ -7,6 +7,8 @@ import { AdminProductForm } from "@/components/AdminProductForm";
 import { categoryService, occasionService, productService } from "@/lib/core/services";
 import { toAdminProductDto } from "@/lib/product-dto";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminEditProductPage({
   params,
 }: {

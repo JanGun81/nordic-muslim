@@ -9,6 +9,8 @@ import type { ProductWithCategory } from "@/lib/core/types/product";
 import type { ProductsResponse } from "@/lib/api-contract/types";
 import { toProductDto } from "@/lib/product-dto";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   let products: ProductWithCategory[] = [];
   try {

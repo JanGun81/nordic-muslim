@@ -6,6 +6,8 @@ import { NextResponse } from "next/server";
 import { newsService } from "@/lib/core/services";
 import { toPublicNewsPostDto } from "@/lib/news-dto";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const limitRaw = url.searchParams.get("limit");

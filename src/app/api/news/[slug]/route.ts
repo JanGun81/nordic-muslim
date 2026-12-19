@@ -6,6 +6,8 @@ import { NextResponse } from "next/server";
 import { newsService } from "@/lib/core/services";
 import { toPublicNewsPostDto } from "@/lib/news-dto";
 
+export const dynamic = "force-dynamic";
+
 type RouteContext = { params: Promise<{ slug: string }> };
 
 export async function GET(_request: Request, context: RouteContext) {

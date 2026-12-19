@@ -8,6 +8,8 @@ import type { ProductResponse } from "@/lib/api-contract/types";
 import { toProductDto } from "@/lib/product-dto";
 import { DEMO_PRODUCTS } from "@/lib/demo-products";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
   _request: Request,
   context: { params: Promise<{ slug: string }> },

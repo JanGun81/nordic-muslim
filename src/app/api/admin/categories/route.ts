@@ -8,6 +8,8 @@ import { validateCreateCategoryRequest } from "@/lib/api-contract/catalog";
 import { categoryService } from "@/lib/core/services";
 import { CategoryServiceError } from "@/lib/core/services/category.service";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const gate = await requireAdminSession();
   if (!gate.ok) {

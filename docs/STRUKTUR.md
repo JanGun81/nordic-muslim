@@ -27,8 +27,9 @@ Denna fil beskriver hur kodbasen är organiserad, vilka lager som gäller och hu
 east-african-shop/
 ├── docs/                    # Denna dokumentation
 ├── prisma/
-│   ├── schema.prisma        # Category, Occasion, Product, ProductVariant, Order, OrderItem, User (PostgreSQL)
-│   └── seed.js              # Kategorier, produkter + admin via ADMIN_EMAIL/PASSWORD
+│   ├── schema.prisma        # Category, Occasion, Product, ProductVariant, Order, OrderItem, User, NewsPost (PostgreSQL)
+│   ├── migrations/          # 0_init m.m. – `prisma migrate deploy` vid `npm start`
+│   └── seed.js              # Kategorier, produkter + admin via ADMIN_EMAIL/PASSWORD (engångs, inte vid varje deploy)
 ├── public/                  # Statiska filer, PWA-output (workbox), manifest.json
 ├── src/
 │   ├── app/                 # App Router: sidor + API
@@ -111,7 +112,7 @@ Om databasen saknas eller anrop misslyckas returneras tom lista; `ProductGrid` f
 
 - **Varukorg:** `CartProvider` i `layout.tsx`. Tillstånd endast i minnet (ingen localStorage/DB). Varukorgsrader använder ännu i huvudsak **`ProductDto`** utan variant-id – koppling till `ProductVariant` kommer med wizard/kassa-arbete.
 - **Kassa:** Formulär samlar kunduppgifter; **persistens av order i DB** sker när `POST /api/orders` och kassan är kopplade (backlogg EA-002–EA-003).
-- **Databas:** `Order`, `OrderItem`, `ProductVariant` finns i schemat; kör `npm run db:push` när PostgreSQL är igång så tabellerna skapas.
+- **Databas:** `Order`, `OrderItem`, `ProductVariant` finns i schemat. Lokalt: `npm run db:push` eller `npm run db:migrate`. Produktion: `npm start` kör `prisma migrate deploy`. Sidor och API som läser Prisma renderas vid request (`force-dynamic`) så `next build` inte kräver nåbar databas.
 
 ## API-kontrakt
 
@@ -149,6 +150,6 @@ Kör: `npm run test` respektive `npm run test:e2e` (kräver `npx playwright inst
 1. **ADM-004** – blogg/sidtexter när scope bestäms.
 2. **Kategori-CRUD** i admin (valfritt tillägg till ADM-003).
 3. **Kundauth** – enligt `docs/AUTH-FORSTUDIE.md` (separat från admin).
-4. **Epic C** – skarp drift, startas separat: **Railway-testdeploy nu** (EA-020, publik https-URL från Railway, ingen egen domän krävs ännu). Produktionshost och domän är ett senare beslut (EA-022). Brevo (EA-018) är fortfarande `todo`.
+4. **Epic C** – skarp drift, startas separat: **Railway-testdeploy nu** (EA-020, publik https-URL från Railway, ingen egen domän krävs ännu). Bygget ska klara onåbar databas (EA-034). Produktionshost och domän är ett senare beslut (EA-022). Brevo (EA-018) är fortfarande `todo`.
 
 Uppdatera denna fil när nya mappar eller lager tillkommer.

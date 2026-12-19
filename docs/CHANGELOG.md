@@ -6,7 +6,8 @@ Kort logg över relevanta produkt-/varumärkes- och UI-ändringar (ej full git-h
 
 ### Drift
 
-- **Railway för testdeploy:** nästa driftsteg är testhosting på railway.com. Butiken får en publik https-URL från Railway; egen domän krävs inte ännu. Produktionshost (t.ex. UpCloud i Stockholm) och domännamn är ett senare beslut. Se `docs/BACKLOG.md` (EA-020, EA-022). EA-018 Brevo oförändrad (`todo`).
+- **Railway-build utan databas (EA-034):** `npm run build` prerenderar inte längre sidor eller API som läser Prisma. De renderas vid request, så bygget kräver inte `postgres.railway.internal`. `npm start` kör `prisma migrate deploy`. Seed är ett engångssteg efter första lyckade start.
+- **Railway för testdeploy:** nästa driftsteg är testhosting på railway.com. Butiken får en publik https-URL från Railway; egen domän krävs inte ännu. Produktionshost (t.ex. UpCloud i Stockholm) och domännamn är ett senare beslut. Se `docs/BACKLOG.md` (EA-020, EA-022, EA-034). EA-018 Brevo oförändrad (`todo`).
 
 ## 2026-12-13
 

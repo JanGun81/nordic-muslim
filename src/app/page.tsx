@@ -9,6 +9,8 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { newsService } from "@/lib/core/services";
 
+export const dynamic = "force-dynamic";
+
 function formatDate(value: Date | null) {
   if (!value) return "";
   return new Intl.DateTimeFormat("sv-SE", { dateStyle: "medium" }).format(value);

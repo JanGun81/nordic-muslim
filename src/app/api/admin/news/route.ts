@@ -9,6 +9,8 @@ import { newsService } from "@/lib/core/services";
 import { NewsServiceError } from "@/lib/core/services/news.service";
 import { toNewsPostDto } from "@/lib/news-dto";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const gate = await requireAdminSession();
   if (!gate.ok) {

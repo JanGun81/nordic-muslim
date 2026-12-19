@@ -1,5 +1,6 @@
 // Östafrikansk webbutik – datamodell
-// Kör: npx prisma generate && npx prisma db push (eller migrate)
+// Lokalt: npx prisma generate && npx prisma db push (eller migrate dev)
+// Produktion: prisma migrate deploy (körs av npm start)
 
 generator client {
   provider = "prisma-client-js"
