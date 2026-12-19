@@ -5,6 +5,7 @@
  * Slug fylls automatiskt från produktnamnet – visas bara som förhandsvisning.
  */
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { AdminProductDto, OccasionDto, ProductCategoryDto } from "@/lib/api-contract/types";
@@ -182,9 +183,9 @@ export function AdminProductForm({ categories, occasionsCatalog, product }: Prop
         {occasionsCatalog.length === 0 ? (
           <p className="mt-2 text-xs text-ink-muted">
             Inga tillfällen ännu. Lägg till under{" "}
-            <a href="/admin/tillfallen" className="underline">
+            <Link href="/admin/tillfallen" className="underline">
               Tillfällen
-            </a>
+            </Link>
             .
           </p>
         ) : (
