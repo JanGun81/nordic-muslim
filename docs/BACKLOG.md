@@ -92,11 +92,12 @@ Fokus efter P1-orderflödet: produktvyer **och** beställningswizarden på `/bes
 
 Mål: det som krävs när butiken lämnar den lokala testmaskinen. Hör inte till adminytan i Epic B. Swish behöver en publik https-adress som svarar direkt. Ordermailet är en separat tjänst.
 
-**Epic C status (2026-12-19):** nästa driftsteg är testdeploy på Railway (EA-020) med Railways publika https-URL. Produktionshost och egen domän är ett senare beslut (EA-022). EA-018 Brevo är fortfarande `todo`.
+**Epic C status (2026-12-19):** Railway-builden föll på `npm install` (EA-023). Nästa driftsteg är testdeploy på Railway (EA-020) med Railways publika https-URL. Produktionshost och egen domän är ett senare beslut (EA-022). EA-018 Brevo är fortfarande `todo`.
 
 | ID | Prioritet | Typ | Beskrivning | Tester först | Status |
 |----|-----------|-----|-------------|--------------|--------|
-| EA-020 | P2 | Drift | **Railway-testdeploy.** **Beslut 2026-12-19:** publicera butiken på railway.com för test. Railway ger en publik https-URL; egen domän krävs inte ännu. Produktionshost väljs inte i den här posten. | Manuell | todo |
+| EA-020 | P2 | Drift | **Railway-testdeploy.** **Beslut 2026-12-19:** publicera butiken på railway.com för test. Railway ger en publik https-URL; egen domän krävs inte ännu. Produktionshost väljs inte i den här posten. Bygget ska först gå igenom enligt EA-023. | Manuell | todo |
+| EA-023 | P1 | Drift | **Railway-build: ren `npm install` och `npm run build`.** Railpack körde Node 26 + `npm install` och föll på ERESOLVE: `nodemailer@^10` mot next-auth peer `^7.0.7 \|\| ^8.0.5`. `nodemailer` är satt till `^8.0.5` (mailkoden använder samma `createTransport`/`sendMail`). `next build` kräver också giltiga admin-`Link` och att E2E-städfiltret inte är `as const`. Node 26 behövde inte pinnas. Ingen deploy i den här posten. | Manuell (ren install + build) | done |
 | EA-022 | P3 | Drift | **Produktionshost och domän (senare beslut).** Inte nuvarande nästa steg. Möjligt val är **UpCloud i Stockholm**, alltid på, Next.js och PostgreSQL på samma server. Minsta vettiga plan är 1 processor och 2 GB minne, cirka 100 kr/månad inklusive moms. 2 processorer och 4 GB ligger runt 180 kr. Svenskt bolag med egna hallar (GleSYS) kostar mer för samma sak, ungefär 250–370 kr. Annan produktionshost kan väljas. Egen domän kan vänta tills dess. | Manuell | todo |
 | EA-018 | P3 | Mail | **Brevo för orderbekräftelse i skarpt läge.** Gratis SMTP, 300 mejl per dygn, servrar i EU. Avsändare är butikens egen domän med SPF och DKIM. Test och produktion är två konton eller två avsändare hos samma leverantör. Lokal test är EA-019 (Mailpit), inte den här posten. | Manuell | todo |
 

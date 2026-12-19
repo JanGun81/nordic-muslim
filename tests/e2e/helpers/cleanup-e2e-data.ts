@@ -9,7 +9,7 @@ import { PrismaClient } from "@prisma/client";
 
 const e2eNameOrSlug = {
   OR: [{ name: { startsWith: "E2E " } }, { slug: { startsWith: "e2e-" } }],
-} as const;
+};
 
 async function cleanupE2eUploads(): Promise<number> {
   const dir = path.join(process.cwd(), "public", "images", "uploads");

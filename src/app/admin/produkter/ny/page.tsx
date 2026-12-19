@@ -2,6 +2,7 @@
  * Admin: skapa produkt.
  */
 
+import Link from "next/link";
 import { AdminProductForm } from "@/components/AdminProductForm";
 import { categoryService, occasionService } from "@/lib/core/services";
 
@@ -19,9 +20,9 @@ export default async function AdminNewProductPage() {
         {categories.length === 0 ? (
           <p className="text-sm text-ink-muted">
             Inga kategorier i databasen. Skapa en under{" "}
-            <a href="/admin/kategorier" className="underline">
+            <Link href="/admin/kategorier" className="underline">
               Kategorier
-            </a>{" "}
+            </Link>{" "}
             först.
           </p>
         ) : (
