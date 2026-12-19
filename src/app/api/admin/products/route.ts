@@ -10,6 +10,8 @@ import { productService } from "@/lib/core/services";
 import { ProductServiceError } from "@/lib/core/services/product.service";
 import { toAdminProductDto } from "@/lib/product-dto";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const gate = await requireAdminSession();
   if (!gate.ok) {

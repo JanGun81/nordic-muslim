@@ -7,6 +7,7 @@ import { requireAdminSession } from "@/lib/admin-session";
 import { ImageLibraryService } from "@/lib/core/services/image-library.service";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const gate = await requireAdminSession();

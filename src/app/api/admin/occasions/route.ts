@@ -8,6 +8,8 @@ import { validateCreateOccasionRequest } from "@/lib/api-contract/catalog";
 import { occasionService } from "@/lib/core/services";
 import { OccasionServiceError } from "@/lib/core/services/occasion.service";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const gate = await requireAdminSession();
   if (!gate.ok) {

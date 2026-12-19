@@ -6,6 +6,8 @@ import Link from "next/link";
 import { AdminCatalogDeleteButton } from "@/components/AdminCatalogDeleteButton";
 import { occasionService } from "@/lib/core/services";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminOccasionsPage() {
   const occasions = await occasionService.getAllOccasions();
 

@@ -6,6 +6,8 @@ import Link from "next/link";
 import { AdminProductForm } from "@/components/AdminProductForm";
 import { categoryService, occasionService } from "@/lib/core/services";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminNewProductPage() {
   const [categories, occasions] = await Promise.all([
     categoryService.getAllCategories(),

@@ -9,6 +9,8 @@ import { newsService } from "@/lib/core/services";
 import { NewsServiceError } from "@/lib/core/services/news.service";
 import { toNewsPostDto } from "@/lib/news-dto";
 
+export const dynamic = "force-dynamic";
+
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, context: RouteContext) {

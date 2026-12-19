@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { AdminOccasionForm } from "@/components/AdminOccasionForm";
 import { occasionService } from "@/lib/core/services";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminEditOccasionPage({
   params,
 }: {

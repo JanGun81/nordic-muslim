@@ -3,6 +3,8 @@ import { AdminNewsForm } from "@/components/AdminNewsForm";
 import { newsService } from "@/lib/core/services";
 import { toNewsPostDto } from "@/lib/news-dto";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminEditNewsPage({
   params,
 }: {

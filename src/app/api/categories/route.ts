@@ -8,6 +8,8 @@ import type { ProductCategoryDto, CategoriesResponse } from "@/lib/api-contract/
 import type { Category } from "@/lib/core/types/category";
 import { DEMO_CATEGORIES } from "@/lib/demo-categories";
 
+export const dynamic = "force-dynamic";
+
 function toNavDto(c: Category): ProductCategoryDto {
   return { id: c.id, name: c.name, slug: c.slug };
 }

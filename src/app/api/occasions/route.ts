@@ -8,6 +8,8 @@ import type { OccasionDto, OccasionsResponse } from "@/lib/api-contract/types";
 import type { Occasion } from "@/lib/core/types/occasion";
 import { DEMO_OCCASIONS } from "@/lib/demo-occasions";
 
+export const dynamic = "force-dynamic";
+
 function toDto(o: Occasion): OccasionDto {
   return { id: o.id, name: o.name, slug: o.slug, imageUrl: o.imageUrl };
 }

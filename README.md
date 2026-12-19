@@ -37,8 +37,9 @@ Utan databas fungerar sidan fortfarande: startsidan och **Alla produkter** visar
 | Kommando        | Beskrivning                    |
 |-----------------|--------------------------------|
 | `npm run dev`   | Startar Next.js i utvecklingsläge |
-| `npm run build` | Bygger för produktion          |
-| `npm run start` | Startar produktionsserver     |
+| `npm run build` | Bygger för produktion (behöver inte nåbar databas) |
+| `npm run start` | Kör `prisma migrate deploy` och startar produktionsserver |
+| `npm run db:deploy` | Applicerar Prisma-migrationer (`migrate deploy`) |
 | `npm run lint`  | Kör ESLint                    |
 | `npm run db:push`  | Uppdaterar databasen (Prisma) |
 | `npm run db:seed`  | Fyller med exempelkategorier och produkter |
@@ -52,7 +53,19 @@ Utan databas fungerar sidan fortfarande: startsidan och **Alla produkter** visar
 - **`src/lib/core/`** – affärslogik: services, repositories, typer (ingen Prisma här utom i `*.prisma.repository.ts`)
 - **`src/lib/api-contract/`** – delade API-typer (DTOs)
 - **`src/lib/db.ts`** – enda platsen som skapar Prisma-klienten
-- **`prisma/`** – schema och seed
+- **`prisma/`** – schema, migrationer och seed
+
+## Railway (testdeploy)
+
+Bygget (`npm run build`) behöver **inte** nå databasen. `DATABASE_URL` får peka på Railways privata värd (`postgres.railway.internal`); den adressen finns bara när appen körs, inte under bygget.
+
+Vid start kör `npm start` först `prisma migrate deploy`, så en tom databas får tabeller. Seed körs **inte** automatiskt: `prisma/seed.js` skriver över demoprodukter och återskapar varianter. Efter första lyckade deploy, en gång:
+
+1. Sätt `DATABASE_URL`, `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` och `APP_URL` (Railway-https).
+2. Redeploya så migrationerna körs vid start.
+3. Kör seed en gång mot samma databas, t.ex. Railway shell: `npm run db:seed`. Utan seed saknas admin-användare och exempelkatalog; publika API:er faller då tillbaka på demo där det finns.
+
+Om databasen redan skapats med `prisma db push` (utan tabellen `_prisma_migrations`) misslyckas `migrate deploy`. Då: `npx prisma migrate resolve --applied 0_init` en gång, därefter vanlig start.
 
 ## PWA-ikoner
 

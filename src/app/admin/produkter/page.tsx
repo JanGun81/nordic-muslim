@@ -6,6 +6,8 @@ import Link from "next/link";
 import { AdminProductDeleteButton } from "@/components/AdminProductDeleteButton";
 import { productService } from "@/lib/core/services";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminProductsPage() {
   const products = await productService.getAllProducts();
 

@@ -6,6 +6,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { auth, signOut } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 /** Admin ska inte indexeras. Ingen publik länk i butiken – endast bokmärkt URL. */
 export const metadata: Metadata = {
   title: "Administration · Nordic Muslim",
